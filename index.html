@@ -2970,7 +2970,7 @@ function buildSide(r, i, grp) {
   const pv = edge(r, i - 1), nx = edge(r, i + 1);
   const e0 = (pv.dx*si.dy - pv.dy*si.dx) < -1e-3 ? t : 0, e1 = (si.dx*nx.dy - si.dy*nx.dx) < -1e-3 ? t : 0;
   const g = new THREE.Group(); g.position.set(si.sx/100, 0, si.sy/100); g.rotation.y = Math.atan2(-si.dy, si.dx);
-  g.userData = {ox:-si.nx, oz:-si.ny, cx:(si.sx + si.dx*si.L/2)/100, cz:(si.sy + si.dy*si.L/2)/100}; sideGroups.push(g);
+  g.userData = {ox:-si.nx, oz:-si.ny, cx:(si.sx + si.dx*si.L/2)/100, cz:(si.sy + si.dy*si.L/2)/100, sel:{t:'room', id:r.id}}; sideGroups.push(g);
   const ops = sideOps(r, i).map(n => ({...n, a:n.a/100, w:n.w/100, b:n.b/100, top:n.top/100}));
   const sh = new THREE.Shape(); sh.moveTo(-e0, 0); let end = 0; const used = [];
   for (const o of ops.filter(o => o.floor).sort((x, y) => x.a - y.a)) {
@@ -2985,8 +2985,7 @@ function buildSide(r, i, grp) {
   const wins = ops.filter(o => !o.floor && o.w > .1);
   for (const o of wins) sh.holes.push(outline(new THREE.Path(), o.shape, o.a, o.b, o.w, o.top));
   g.add(extrude(sh, t, r.wall, -t/2));
-  for (const o of used) floorOpening(g, o, t, 1);
-  for (const o of wins) windowParts(g, o, t, 1);
+  for (const o of [...used, ...wins]) { const og = new THREE.Group(); og.userData.sel = {t:'open', id:o.o?.id}; if (o.floor) floorOpening(og, o, t, 1); else windowParts(og, o, t, 1); g.add(og); }
   if (S.ext) facadeSide(g, r, i, L, H, t, e0, e1, used, wins);
   grp.add(g);
 }
@@ -4170,18 +4169,18 @@ function build3D() {
     for (const r of S.rooms.filter(r => r.lvl === f.id)) {
       const H = r.h/100;
       const fs = new THREE.Shape(r.pts.map(p => new THREE.Vector2(p.x/100, -p.y/100)));
-      const fl = new THREE.Mesh(new THREE.ShapeGeometry(fs).rotateX(-Math.PI/2), M(r.floor)); fl.position.y = .001; fg.add(fl);
+      const fl = new THREE.Mesh(new THREE.ShapeGeometry(fs).rotateX(-Math.PI/2), M(r.floor)); fl.position.y = .001; fl.userData.sel = {t:'room', id:r.id}; fg.add(fl);
       if (f.elev > 0) { const sl = new THREE.Mesh(new THREE.ExtrudeGeometry(fs, {depth:.22, bevelEnabled:false}).rotateX(-Math.PI/2), SLAB); sl.position.y = -.222; fg.add(sl); }
       const cs = new THREE.Shape(r.pts.map(p => new THREE.Vector2(p.x/100, p.y/100)));
       const ce = new THREE.Mesh(new THREE.ShapeGeometry(cs).rotateX(Math.PI/2), CEIL);
       ce.position.y = H; ce.visible = mode === 'walk' && f.id === S.cur; ceilings.push(ce); fg.add(ce);
       for (let i = 0; i < r.pts.length; i++) buildSide(r, i, fg);
     }
-    for (const it of S.items.filter(i => i.lvl === f.id)) { const fo = furn(it); fo.userData.item = true; fg.add(fo); }
+    for (const it of S.items.filter(i => i.lvl === f.id)) { const fo = furn(it); fo.userData.item = true; fo.userData.sel = {t:'item', id:it.id}; fg.add(fo); }
   }
   if (S.ext) {
-    buildGarden(root);
-    if (extView || mode === 'walk') buildRoof(root, mode === '3d' && extView ? 1e9 : ce0);
+    const gg = new THREE.Group(); gg.userData.sel = {t:'ext', tab:'garden'}; buildGarden(gg); root.add(gg);
+    if (extView || mode === 'walk') { const rg = new THREE.Group(); rg.userData.sel = {t:'ext', tab:'roof'}; buildRoof(rg, mode === '3d' && extView ? 1e9 : ce0); root.add(rg); }
   }
   root.traverse(o => { if (o.isMesh) { o.receiveShadow = true; if (o.material === GLASS || o.material?.transparent) o.castShadow = false; } });
   for (const fg of root.children) fg.children?.forEach(c => { if (c.userData?.item) c.traverse(o => { if (o.isMesh && !o.material?.transparent) o.castShadow = true; }); });
@@ -4192,6 +4191,38 @@ function build3D() {
     sc.left = -R0; sc.right = R0; sc.top = R0; sc.bottom = -R0; sc.near = .5; sc.far = 60 + R0*2; sc.updateProjectionMatrix(); }
   scene.add(root);
   scene.background.set(mode === 'walk' ? '#cfe1ec' : '#ece4d8');
+  sel3D();
+}
+/* ---- Auswahl in 3D: antippen, Rahmen anzeigen, Möbel ziehen ---- */
+let selHelper = null;
+function selOf(o) { while (o) { if (o.userData?.sel) return o.userData.sel; o = o.parent; } return null; }
+function shown(o) { while (o) { if (!o.visible) return false; o = o.parent; } return true; }
+function pick3D(e) {
+  const r = cv.getBoundingClientRect(), rc = new THREE.Raycaster();
+  rc.setFromCamera(new THREE.Vector2((e.clientX - r.left)/r.width*2 - 1, -(e.clientY - r.top)/r.height*2 + 1), camera);
+  for (const h of rc.intersectObject(root, true)) { if (!shown(h.object)) continue; const sl = selOf(h.object); if (sl) return {sel:sl, point:h.point, obj:h.object}; }
+  return null;
+}
+function sel3D() {
+  if (selHelper) { scene.remove(selHelper); selHelper = null; }
+  if (!sel || !root || mode === 'walk') return;
+  const bb = new THREE.Box3(); let any = false;
+  root.traverse(o => { const u = o.userData?.sel; if (u && u.t === sel.t && u.id === sel.id && shown(o)) { if (sel.t === 'room' && o.isMesh) { bb.expandByObject(o); any = true; } else if (sel.t !== 'room') { bb.expandByObject(o); any = true; } } });
+  if (sel.t === 'room') for (const g of sideGroups) if (g.userData.sel?.id === sel.id && g.visible) { bb.expandByObject(g); any = true; }
+  if (!any || bb.isEmpty()) return;
+  bb.expandByScalar(.03);
+  selHelper = new THREE.Box3Helper(bb, new THREE.Color('#b8432f')); selHelper.material.depthTest = false; selHelper.material.transparent = true; selHelper.renderOrder = 10; scene.add(selHelper);
+}
+let drag3 = null;
+function tap3D(e) {
+  const hit = pick3D(e);
+  const sl = hit?.sel;
+  if (!hit || sl.t === 'ext' && sl.tab === 'garden' && !extView) { if (sel) { sel = null; selVtx = null; renderProps(); renderPlan(); sel3D(); } return; }
+  if (sl.t === 'ext') { openExt(sl.tab); return; }
+  if (sl.t === 'room' && sel?.t === 'room' && sel.id === sl.id) return;
+  sel = {t:sl.t, id:sl.id}; selVtx = null;
+  renderProps(); renderPlan(); sel3D(); navigator.vibrate?.(6);
+  const o = find(sel.t, sel.id); toast(sel.t === 'item' ? `${o?.n || 'Möbel'} – unten bearbeiten, ziehen zum Verschieben` : sel.t === 'open' ? `${{door:'Tür', window:'Fenster', open:'Durchgang'}[o?.kind] || 'Öffnung'} ausgewählt` : `${o?.name || 'Raum'} ausgewählt`);
 }
 function resize3D() {
   if (!renderer) return;
@@ -4223,7 +4254,7 @@ function camToOrbit() {
 function c3UI() {
   document.querySelectorAll('[data-act=cam3]').forEach(b => b.classList.toggle('on', b.dataset.k === cam3));
   $('#updown').hidden = cam3 !== 'free';
-  $('#c3hint').textContent = cam3 === 'free' ? 'Links ziehen: bewegen · Rechts ziehen: umsehen · ▲▼ Höhe' : '1 Finger: drehen · 2 Finger: zoomen/verschieben · Doppeltipp: dorthin';
+  $('#c3hint').textContent = cam3 === 'free' ? 'Rechts antippen: auswählen · Links ziehen: bewegen · Rechts ziehen: umsehen' : 'Antippen: auswählen & bearbeiten · Ausgewähltes Möbel ziehen: verschieben · 1 Finger: drehen · 2 Finger: zoomen';
 }
 document.querySelectorAll('[data-ud]').forEach(b => {
   const on = e => { e.preventDefault(); Wk.vy = +b.dataset.ud; }, off = () => { Wk.vy = 0; };
@@ -4272,7 +4303,17 @@ const joy = $('#joy'), knob = $('#knob');
 cv.addEventListener('pointerdown', e => {
   cv.setPointerCapture(e.pointerId);
   const r = cv.getBoundingClientRect(), left = e.clientX - r.left < r.width/2;
-  tp.set(e.pointerId, {x:e.clientX, y:e.clientY, sx:e.clientX, sy:e.clientY, left});
+  tp.set(e.pointerId, {x:e.clientX, y:e.clientY, sx:e.clientX, sy:e.clientY, left, t0:performance.now()});
+  if (mode === '3d' && tp.size === 1 && sel?.t === 'item') {
+    const hit = pick3D(e);
+    if (hit && hit.sel.t === 'item' && hit.sel.id === sel.id) {
+      const it = find('item', sel.id), grp = []; root.traverse(o => { if (o.userData?.sel?.t === 'item' && o.userData.sel.id === it.id) grp.push(o); });
+      const fy = (S.floors.find(f => f.id === it.lvl)?.elev || 0)/100, pl = new THREE.Plane(new THREE.Vector3(0, 1, 0), -fy), p0 = new THREE.Raycaster(); 
+      p0.setFromCamera(new THREE.Vector2((e.clientX - r.left)/r.width*2 - 1, -(e.clientY - r.top)/r.height*2 + 1), camera);
+      const hp = p0.ray.intersectPlane(pl, new THREE.Vector3());
+      if (hp && grp[0]) { drag3 = {it, g:grp[0], pl, dx:it.x/100 - hp.x, dz:it.y/100 - hp.z, x0:it.x, y0:it.y, moved:false, room:roomAt(it.x, it.y)}; return; }
+    }
+  }
   if (mode === '3d' && cam3 === 'orbit' && tp.size === 1) {
     const now = performance.now();
     if (now - (lastTap.t || 0) < 320 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 30) {
@@ -4288,6 +4329,13 @@ cv.addEventListener('pointerdown', e => {
 cv.addEventListener('pointermove', e => {
   const p = tp.get(e.pointerId); if (!p) return;
   const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+  if (drag3) {
+    const r = cv.getBoundingClientRect(), rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2((e.clientX - r.left)/r.width*2 - 1, -(e.clientY - r.top)/r.height*2 + 1), camera);
+    const hp = rc.ray.intersectPlane(drag3.pl, new THREE.Vector3()); if (!hp) return;
+    const it = drag3.it; it.x = snap((hp.x + drag3.dx)*100); it.y = snap((hp.z + drag3.dz)*100);
+    if (!it.out) { const rr = roomAt(it.x, it.y) || drag3.room; if (rr) { drag3.room = rr; fitInRoom(it, rr, true); } }
+    drag3.g.position.x = it.x/100; drag3.g.position.z = it.y/100; drag3.g.rotation.y = -(it.rot || 0)*Math.PI/180; drag3.moved = true; sel3D(); return;
+  }
   if (isFly()) {
     if (p.left) { let jx = (e.clientX - p.sx)/50, jy = (e.clientY - p.sy)/50; const l = Math.hypot(jx, jy); if (l > 1) { jx /= l; jy /= l; } Wk.mv = {x:jx, y:jy}; knob.style.transform = `translate(${jx*32}px,${jy*32}px)`; }
     else { Wk.yaw -= dx*.006; Wk.pitch = clamp(Wk.pitch - dy*.006, -1.2, 1.2); }
@@ -4303,7 +4351,11 @@ cv.addEventListener('pointermove', e => {
   }
   O.th -= dx*.008; O.ph = clamp(O.ph - dy*.006, .12, 1.48);
 });
-const end3 = e => { const p = tp.get(e.pointerId); tp.delete(e.pointerId); if (tp.size < 2) tpinch = null; if (p && p.left && isFly()) { Wk.mv = {x:0, y:0}; joy.style.display = 'none'; knob.style.transform = ''; } };
+const end3 = e => {
+  const p0 = tp.get(e.pointerId);
+  if (drag3) { const d = drag3; drag3 = null; tp.delete(e.pointerId); if (d.moved) { changed(true); toast('Verschoben'); } return; }
+  if (p0 && mode === '3d' && tp.size === 1 && e.type === 'pointerup' && Math.hypot(e.clientX - p0.sx, e.clientY - p0.sy) < 8 && performance.now() - p0.t0 < 400 && !(isFly() && p0.left)) tap3D(e);
+  const p = tp.get(e.pointerId); tp.delete(e.pointerId); if (tp.size < 2) tpinch = null; if (p && p.left && isFly()) { Wk.mv = {x:0, y:0}; joy.style.display = 'none'; knob.style.transform = ''; } };
 cv.addEventListener('pointerup', end3); cv.addEventListener('pointercancel', end3);
 cv.addEventListener('wheel', e => {
   e.preventDefault();
