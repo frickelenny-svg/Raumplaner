@@ -145,12 +145,106 @@ textarea{width:100%;height:150px;font:12px ui-monospace,monospace;border:1px sol
 .chipb{width:auto;height:auto;border-radius:8px;padding:7px 9px;font-size:13px;box-shadow:none;border:1px solid var(--line)}
 #toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#222;color:#fff;padding:8px 14px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:20;max-width:90%;text-align:center}
 a{color:var(--acc)}
+/* ===== Design 2.0 ===== */
+:root{--bg:#f1efea;--panel:#fff;--ink:#1d2421;--mut:#737a76;--acc:#2a7461;--acc2:#1f5a4b;--soft:#f3f1ec;--line:#e6e2da;--sel:#e0782f;--r:14px;--sh:0 1px 2px #0000000d,0 4px 14px #0000000f}
+html,body{font:15px/1.45 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+header{background:#fffc;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid #0000000a;padding:9px 12px;position:relative;z-index:5}
+header h1{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:800;letter-spacing:-.02em}
+header h1 i{width:28px;height:28px;border-radius:9px;background:linear-gradient(140deg,#38a184,#1f5a4b);display:inline-flex;align-items:center;justify-content:center;box-shadow:0 2px 6px #1f5a4b55}
+header h1 i svg{width:17px;height:17px;stroke:#fff}
+.undo button{background:transparent;border:0;color:var(--ink);padding:6px 8px;border-radius:10px}
+.undo button:not(:disabled):active{background:var(--soft)}
+.seg{background:#ebe8e1;border-radius:12px;padding:3px}
+.seg button{border-radius:9px;padding:6px 12px;font-weight:600;transition:background .15s,color .15s}
+.seg button.on{box-shadow:0 1px 3px #0000001f,0 0 0 .5px #0000000d}
+button{border:1px solid transparent;background:var(--soft);border-radius:12px;transition:transform .08s,background .15s,box-shadow .15s}
+button:active{transform:scale(.97)}
+button.pri{background:linear-gradient(140deg,#33917a,var(--acc2));border:0;box-shadow:0 2px 8px #1f5a4b40;font-weight:600}
+button.danger{background:#fbeceb;color:#b3261e}
+input,select{border:1px solid var(--line);border-radius:11px;padding:9px 10px;background:#fff;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px #2a746124}
+input[type=color]{padding:3px;border-radius:11px}
+input[type=range]{accent-color:var(--acc)}
+input[type=checkbox]{accent-color:var(--acc);width:18px;height:18px}
+label{font-size:12px;font-weight:500}
+.sub{font-size:11.5px;letter-spacing:.07em;color:#8a908c;margin:18px 0 8px}
+.hint{font-size:13px;line-height:1.45}
+#sheet{background:var(--panel);border-top:0;box-shadow:0 -6px 24px #0000000f;border-radius:20px 20px 0 0;position:relative;z-index:4;margin-top:-14px}
+#tools{display:flex;gap:2px;padding:8px 8px 6px;background:var(--panel);border-bottom:1px solid #0000000a;border-radius:20px 20px 0 0}
+#tools button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:transparent;border:0;padding:6px 2px 5px;font-size:11px;font-weight:600;color:#4c5450;border-radius:12px;min-width:0}
+#tools button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#tools button .ic{width:40px;height:32px;border-radius:11px;display:flex;align-items:center;justify-content:center;transition:background .15s}
+#tools button:active .ic{background:var(--soft)}
+#tools button.main{color:var(--acc)}
+#tools button.main .ic{background:#2a74611a}
+#props{padding:12px 14px 16px}
+#props .name{font-size:17px;font-weight:700;border:0;background:var(--soft);padding:10px 12px}
+.oplist button{background:#fff;border:1px solid var(--line);padding:10px 12px}
+#modal{background:#141a1766;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:fadeIn .18s}
+.mbox{border-radius:24px 24px 0 0;box-shadow:0 -10px 40px #0003;animation:sheetUp .26s cubic-bezier(.2,.9,.3,1);position:relative}
+.mbox::before{content:"";position:absolute;top:7px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:#d8d4cc}
+.mhead{border-bottom:0;padding:20px 18px 6px}
+.mhead b{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.mhead button{background:var(--soft);border-radius:50%;width:34px;height:34px;padding:0;font-size:15px;color:var(--mut)}
+#mbody{padding:8px 18px 18px}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.cat{gap:10px}
+.cat button{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.segw button{background:#fff;border:1px solid var(--line);border-radius:11px}
+.segw button.on{background:var(--acc);border-color:var(--acc);box-shadow:0 2px 6px #1f5a4b33}
+.chips button{background:#fff;border:1px solid var(--line);border-radius:20px;padding:7px 14px;font-size:13.5px}
+.chips button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+.sw button{width:32px;height:32px;border:3px solid #fff;box-shadow:0 0 0 1px var(--line),0 1px 3px #0001}
+#lvlbar button,.c3top .seg,.wbtns label,.updown button{background:#ffffffd9!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 2px 10px #0000001f!important}
+#lvlbar button{border-radius:10px;padding:6px 10px}
+#lvlbar button.on{background:var(--acc)!important;color:#fff}
+.whint,.c3hint{background:#1d2421b3;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#toast{background:#1d2421e6;backdrop-filter:blur(8px);border-radius:14px;padding:10px 16px;box-shadow:0 6px 20px #0003}
+.magic{border-radius:var(--r)}
+/* Katalog */
+.qwrap{position:relative;margin:2px 0 10px}
+.qwrap svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:#8a908c;fill:none;stroke-width:2}
+.qwrap input{padding-left:38px;background:var(--soft);border-color:transparent;border-radius:13px}
+.ccats{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;margin:0 -18px;padding-left:18px;padding-right:18px;scrollbar-width:none}
+.ccats::-webkit-scrollbar{display:none}
+.ccats button{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:4px;width:76px;padding:10px 4px 8px;background:#fff;border:1px solid var(--line);border-radius:16px;font-size:12px;font-weight:600;color:#4c5450}
+.ccats button span{font-size:22px;line-height:1}
+.ccats button.on{background:linear-gradient(140deg,#33917a,var(--acc2));color:#fff;border-color:transparent;box-shadow:0 3px 10px #1f5a4b44}
+.ghead{display:flex;align-items:baseline;justify-content:space-between;margin:16px 0 8px}
+.ghead b{font-size:15px;font-weight:700}
+.ghead small{color:var(--mut);font-size:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.card{position:relative;display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 1px 2px #0000000a}
+.card .th{aspect-ratio:4/3;background:radial-gradient(circle at 50% 35%,#fbfaf7,#ece8e0);display:flex;align-items:center;justify-content:center}
+.card .th img{width:100%;height:100%;object-fit:contain;display:block}
+.card .th svg{width:62%;height:62%}
+.card .tx{padding:8px 10px 10px}
+.card .tx b{display:block;font-size:13.5px;font-weight:650;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .tx small{display:block;color:var(--mut);font-size:11.5px;margin-top:2px}
+.card .acts{position:absolute;top:6px;right:6px;display:flex;gap:4px}
+.card .acts span{background:#fffe;border-radius:9px;padding:3px 6px;font-size:12px;box-shadow:0 1px 3px #0002}
+.shopbanner{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;margin:4px 0 12px;border-radius:16px;background:linear-gradient(120deg,#fdf4ea,#f6efe6);border:1px solid #efe2cf}
+.shopbanner span{font-size:26px}
+.shopbanner b{display:block;font-size:14.5px}
+.shopbanner small{color:var(--mut);font-size:12px}
+details.own{margin-top:18px;background:var(--soft);border-radius:var(--r);padding:4px 12px}
+details.own summary{padding:10px 0;font-weight:600;cursor:pointer;color:#4c5450}
+/* Bauteile */
+.target{display:flex;gap:12px;align-items:center;background:var(--soft);border-radius:16px;padding:10px 12px;margin-bottom:6px}
+.target svg{flex:0 0 110px;height:84px}
+.target .tsel{flex:1;display:flex;flex-direction:column;gap:6px}
+.target .tsel label{margin:0}
+.room-mini polygon{fill:#fff;stroke:#b9b3a8;stroke-width:2}
+.room-mini line{stroke:#c9c3b8;stroke-width:8;stroke-linecap:round;cursor:pointer}
+.room-mini line.on{stroke:var(--sel)}
+.room-mini text{font-size:11px;font-weight:700;fill:#6b6f76;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 </style>
 </head>
 <body>
 <div id="app">
   <header>
-    <h1>Raumplaner</h1>
+    <h1><i><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></i>Raumplaner</h1>
     <div class="undo"><button id="undoB" data-act="undo" disabled aria-label="Rückgängig">↶</button><button id="redoB" data-act="redo" disabled aria-label="Wiederholen">↷</button></div>
     <div class="seg" id="tabs"><button data-m="2d" class="on">2D</button><button data-m="3d">3D</button><button data-m="walk">Laufen</button></div>
   </header>
@@ -174,12 +268,12 @@ a{color:var(--acc)}
   </div>
   <div id="sheet">
     <div id="tools">
-      <button data-act="addRoom">＋ Raum</button>
-      <button data-act="catalog">＋ Möbel</button>
-      <button data-act="photos">📷 Fotos</button>
-      <button data-act="shopNew" style="flex:0 0 auto" aria-label="Möbel-Werkstatt">🛠</button>
-      <button data-act="ext" style="flex:0 0 auto" aria-label="Außenbereich">🏡</button>
-      <button data-act="data" style="flex:0 0 auto">⋯</button>
+      <button data-act="addRoom"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M4 12h7v8M15 4v5h5"/></svg></span>Raum</button>
+      <button data-act="catalog" class="main"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3"/><path d="M3 13a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M6 18v2M18 18v2"/></svg></span>Möbel</button>
+      <button data-act="parts"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 4h8v16H3z"/><path d="M9 12h.01"/><path d="M14 5h7v8h-7zM17.5 5v8M14 9h7"/><path d="M14 17h7"/></svg></span>Bauteile</button>
+      <button data-act="ext"><span class="ic"><svg viewBox="0 0 24 24"><path d="M2 12l7-6 7 6M4 10.5V20h10v-9.5"/><path d="M8 20v-5h3v5"/><circle cx="19" cy="10" r="3"/><path d="M19 13v7M16 20h7"/></svg></span>Außen</button>
+      <button data-act="photos"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg></span>Fotos</button>
+      <button data-act="data"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></span>Mehr</button>
     </div>
     <div id="props"></div>
   </div>
@@ -1257,6 +1351,10 @@ document.addEventListener('click', e => {
       syncBox(r); S.rooms.push(r); sel = {t:'room', id:r.id}; fit(); changed(true); toast('Raum hinzugefügt – Maße unten eintragen'); break;
     }
     case 'catalog': openCatalog(); break;
+    case 'catSel': { const y = 0; catSel = b.dataset.k; const q = $('#q')?.value || ''; openCatalog(); if (q) { $('#q').value = q; $('#q').dispatchEvent(new Event('input')); } break; }
+    case 'parts': openParts(); break;
+    case 'pWall': pTarget.edge = +b.dataset.e; openParts(); break;
+    case 'addPart': addPart(b.dataset.kind, +b.dataset.i); break;
     case 'addCat': { const c = CAT[+b.dataset.i]; addItem({...c, mat:{...c.m}}); closeModal(); break; }
     case 'addCustom': { const g = id => $('#' + id).value; addItem({n:g('cn') || 'Möbel', w:+g('cw') || 60, d:+g('cd') || 60, h:+g('ch') || 80, mat:{t:g('cmt'), c:g('cc')}, k:g('ck'), link:g('cl')}); closeModal(); break; }
     case 'swatch': { if (!o) break; o[b.dataset.path].c = b.dataset.c; changed(true); break; }
@@ -1374,22 +1472,167 @@ async function hydrate() {
   }
 }
 
-function openCatalog() {
-  const groups = [...new Set(CAT.map(c => c.g))];
-  const catHTML = q => { q = q.toLowerCase(); return groups.map(g => { const its = CAT.map((c, i) => [c, i]).filter(([c]) => c.g === g && c.n.toLowerCase().includes(q)); return its.length ? `<div class="sub">${g}</div><div class="cat">${its.map(([c, i]) => `<button data-act="addCat" data-i="${i}">${esc(c.n)}<small>${c.w} × ${c.d} × ${c.h} cm</small></button>`).join('')}</div>` : ''; }).join(''); };
-  const myHTML = q => { const L = (S.custom || []).filter(c => c.n.toLowerCase().includes(q.toLowerCase())); return L.length ? `<div class="sub">Meine Möbel</div><div class="cat">${L.map(c => `<div class="mycard"><button data-act="addMy" data-id="${c.id}">${esc(c.n)}<small>${c.w} × ${c.d} × ${c.h} cm</small></button><div class="myacts"><button data-act="shopEdit" data-id="${c.id}" aria-label="bearbeiten">✏️</button><button data-act="myDel" data-id="${c.id}" aria-label="löschen">🗑</button></div></div>`).join('')}</div>` : ''; };
-  openModal('Möbel hinzufügen', `
-    <button class="pri magic" data-act="shopNew">🛠 Möbel-Werkstatt – Möbel anpassen oder selbst bauen</button>
-    <input id="q" placeholder="Suchen, z. B. KALLAX" style="margin-top:8px">
-    <div id="catlist">${myHTML('')}${catHTML('')}</div>
-    <p class="hint" style="margin-top:8px">Maße sind Richtwerte – mit der Produktseite abgleichen.</p>
-    <div class="sub">Eigenes Möbelstück</div>
-    <input id="cn" placeholder="Name, z. B. HEMNES Kommode">
-    <div class="g3"><label>Breite<input id="cw" type="number" value="80"></label><label>Tiefe<input id="cd" type="number" value="50"></label><label>Höhe<input id="ch" type="number" value="90"></label></div>
-    <div class="g3"><label>Form<select id="ck">${opts(KINDS, 'cabinet')}</select></label><label>Material<select id="cmt">${opts(MATS, 'wood')}</select></label><label>Farbe<input id="cc" type="color" value="#c09060"></label></div>
-    <input id="cl" placeholder="Produkt-Link (optional)">
-    <div class="actions"><button class="pri" data-act="addCustom">Hinzufügen</button></div>`);
-  $('#q').addEventListener('input', e => $('#catlist').innerHTML = myHTML(e.target.value) + catHTML(e.target.value));
+const CCATS = [
+  {k:'all', n:'Alle', i:'✨'},
+  {k:'my', n:'Meine', i:'⭐'},
+  {k:'wohnen', n:'Wohnen', i:'🛋️', g:['Sofas', 'Sessel', 'Couchtische', 'TV-Bänke', 'Fernseher']},
+  {k:'schlafen', n:'Schlafen', i:'🛏️', g:['Betten', 'Nachttische', 'Kleiderschränke', 'Kommoden']},
+  {k:'arbeiten', n:'Arbeiten', i:'💻', g:['Schreibtische', 'Bürostühle', 'Regale']},
+  {k:'essen', n:'Küche', i:'🍽️', g:['Esstische', 'Stühle', 'Küche']},
+  {k:'deko', n:'Deko', i:'🪴', g:['Lampen', 'Pflanzen', 'Teppiche', 'Teppich', 'Sonstiges']},
+];
+const NOT_FURN = {Treppen:1, Garten:1};
+let catSel = 'wohnen';
+/* ---- 3D-Vorschaubilder ---- */
+let thR = null; const thCache = new Map(); let thQ = [], thBusy = false;
+function thumbKey(it) { return JSON.stringify([it.k, it.w, it.d, it.h, it.mat, it.mat2, it.opts, it.e]); }
+function thumbOf(it) {
+  const key = thumbKey(it); if (thCache.has(key)) return thCache.get(key);
+  if (!thR) {
+    const cv = document.createElement('canvas'); cv.width = 240; cv.height = 180;
+    const ren = new THREE.WebGLRenderer({canvas:cv, antialias:true, alpha:true, preserveDrawingBuffer:true}); ren.setSize(240, 180, false); ren.outputColorSpace = THREE.SRGBColorSpace;
+    const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xffffff, 0xb8b0a2, 1.6)); const dl = new THREE.DirectionalLight(0xffffff, 1.4); dl.position.set(3, 6, 4); sc.add(dl);
+    thR = {ren, sc, cam:new THREE.PerspectiveCamera(30, 4/3, .05, 200)};
+  }
+  const g = furn({...it, x:0, y:0, rot:0, e:0}); thR.sc.add(g);
+  const bb = new THREE.Box3().setFromObject(g), sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
+  const R0 = Math.max(sz.x, sz.y*1.2, sz.z)*2.25 + .1, th = .65, el = .42;
+  thR.cam.position.set(c.x + Math.sin(th)*Math.cos(el)*R0, c.y + Math.sin(el)*R0, c.z + Math.cos(th)*Math.cos(el)*R0); thR.cam.lookAt(c);
+  thR.ren.render(thR.sc, thR.cam);
+  const url = thR.ren.domElement.toDataURL('image/png');
+  thR.sc.remove(g); g.traverse(o => o.geometry?.dispose());
+  thCache.set(key, url); return url;
+}
+function thumbsLater(root) {
+  thQ = [...root.querySelectorAll('img[data-th]')];
+  if (thBusy) return; thBusy = true;
+  const step = () => {
+    let n = 0;
+    while (thQ.length && n < 3) { const im = thQ.shift(); if (!im.isConnected) continue; const it = im._it; try { im.src = thumbOf(it); } catch (e) { console.warn(e); } n++; }
+    if (thQ.length) requestAnimationFrame(step); else thBusy = false;
+  };
+  requestAnimationFrame(step);
+}
+function catItemObj(c) { return {id:'th', k:c.k, w:c.w, d:c.d, h:c.h, mat:c.m, mat2:c.m2, opts:c.o ? structuredClone(c.o) : {}, e:0, flip:c.flip}; }
+function card(c, act, attr, acts = '') {
+  return `<button class="card" data-act="${act}" ${attr}><div class="th"><img data-th alt=""></div><div class="tx"><b>${esc(c.n)}</b><small>${c.w} × ${c.d} × ${c.h} cm</small></div>${acts}</button>`;
+}
+function openCatalog(cat) {
+  if (cat) catSel = cat;
+  const my = S.custom || [];
+  if (catSel === 'my' && !my.length) catSel = 'wohnen';
+  const cats = CCATS.filter(c => c.k !== 'my' || my.length);
+  openModal('Möbel', `
+    <div class="qwrap"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" placeholder="Suchen – z. B. KALLAX, Sofa, Bett" autocomplete="off"></div>
+    <div class="ccats">${cats.map(c => `<button data-act="catSel" data-k="${c.k}" class="${c.k === catSel ? 'on' : ''}"><span>${c.i}</span>${c.n}</button>`).join('')}</div>
+    <div id="catlist"></div>
+    <button class="shopbanner" data-act="shopNew" style="margin-top:18px"><span>🛠</span><div><b>Möbel-Werkstatt</b><small>Katalogmöbel anpassen oder aus Bauteilen selbst bauen</small></div></button>
+    <details class="own"><summary>＋ Einfaches Möbelstück mit eigenen Maßen</summary>
+      <input id="cn" placeholder="Name, z. B. HEMNES Kommode">
+      <div class="g3"><label>Breite<input id="cw" type="number" value="80"></label><label>Tiefe<input id="cd" type="number" value="50"></label><label>Höhe<input id="ch" type="number" value="90"></label></div>
+      <div class="g3"><label>Form<select id="ck">${opts(Object.fromEntries(Object.entries(KINDS).filter(([k]) => !GARDEN[k])), 'cabinet')}</select></label><label>Material<select id="cmt">${opts(MATS, 'wood')}</select></label><label>Farbe<input id="cc" type="color" value="#c09060"></label></div>
+      <input id="cl" placeholder="Produkt-Link (optional)">
+      <div class="actions" style="margin-bottom:10px"><button class="pri" data-act="addCustom">Hinzufügen</button></div>
+    </details>
+    <p class="hint" style="margin-top:10px">Maße sind Richtwerte – mit der Produktseite abgleichen. Fenster, Türen &amp; Treppen findest du unter „Bauteile“, Gartenelemente unter „Außen“.</p>`, 'cat');
+  const render = () => {
+    const q = ($('#q')?.value || '').trim().toLowerCase(), L = $('#catlist'); if (!L) return;
+    const hit = c => !q || c.n.toLowerCase().includes(q) || (c.g || '').toLowerCase().includes(q) || (KINDS[c.k] || '').toLowerCase().includes(q);
+    let h = '';
+    const myL = my.filter(hit);
+    if ((catSel === 'my' || catSel === 'all' || q) && myL.length) h += `<div class="ghead"><b>⭐ Meine Möbel</b><small>${myL.length}</small></div><div class="cards">${myL.map(c => card({...c}, 'addMy', `data-id="${c.id}"`, `<div class="acts"><span data-act="shopEdit" data-id="${c.id}">✏️</span><span data-act="myDel" data-id="${c.id}">🗑</span></div>`)).join('')}</div>`;
+    if (catSel !== 'my' || q) {
+      const grpOrder = q || catSel === 'all' ? CCATS.flatMap(c => c.g || []) : CCATS.find(c => c.k === catSel)?.g || [];
+      const extra = [...new Set(CAT.map(c => c.g))].filter(g => !NOT_FURN[g] && !CCATS.some(c => c.g?.includes(g)));
+      for (const g of [...grpOrder, ...(q || catSel === 'all' || catSel === 'deko' ? extra : [])]) {
+        const its = CAT.map((c, i) => [c, i]).filter(([c]) => c.g === g && hit(c)); if (!its.length) continue;
+        h += `<div class="ghead"><b>${g}</b><small>${its.length}</small></div><div class="cards">${its.map(([c, i]) => card(c, 'addCat', `data-i="${i}"`)).join('')}</div>`;
+      }
+    }
+    L.innerHTML = h || '<p class="hint" style="text-align:center;padding:24px 0">Nichts gefunden. Probier einen anderen Begriff oder bau es in der Werkstatt selbst.</p>';
+    L.querySelectorAll('.card').forEach(cd => { const im = cd.querySelector('img[data-th]'); const c = cd.dataset.i != null ? CAT[+cd.dataset.i] : my.find(x => x.id === cd.dataset.id); if (im && c) im._it = catItemObj(c); });
+    thumbsLater(L);
+  };
+  render();
+  $('#q').addEventListener('input', render);
+}
+/* ---- Bauteile: Fenster, Türen, Durchgänge, Treppen ---- */
+const PARTS_WIN = [
+  {n:'Zweiflügelig', style:'zweifluegel'}, {n:'Einflügelig', style:'einfach', width:80}, {n:'Sprossenfenster', style:'sprossen'},
+  {n:'Panorama', style:'rahmenlos', width:200, height:150, sill:60}, {n:'Bodentief', style:'zweifluegel', width:120, height:220, sill:0},
+  {n:'Bogenfenster', style:'einfach', shape:'arch', width:100, height:150}, {n:'Rundfenster', style:'einfach', shape:'round', width:70, height:70, sill:120}];
+const PARTS_DOOR = Object.entries(STYLES.door).map(([k, n]) => ({n, style:k, ...(k === 'doppel' ? {width:140} : k === 'schiebe' ? {width:100} : {})}));
+const PARTS_OPEN = [{n:'Mit Zarge', style:'zarge'}, {n:'Offen ohne Rahmen', style:'ohne', width:120}, {n:'Rundbogen', style:'ohne', shape:'arch', width:100}, {n:'Breiter Durchbruch', style:'ohne', width:200}];
+function partSvg(kind, p) {
+  const st = 'stroke="#56605b" stroke-width="2.2" fill="none" stroke-linejoin="round"', gl = 'fill="#cfe6ef" stroke="#56605b" stroke-width="2.2"';
+  let h = '';
+  if (kind === 'window') {
+    const sh = p.shape || 'rect', w = p.style === 'rahmenlos' ? 84 : p.width === 80 ? 44 : 60, H = p.sill === 0 ? 86 : p.style === 'rahmenlos' ? 52 : 62, x = 50 - w/2, y = p.sill === 0 ? 7 : 50 - H/2;
+    if (sh === 'round') h = `<circle cx="50" cy="47" r="26" ${gl}/><path d="M24 47h52M50 21v52" ${st}/>`;
+    else if (sh === 'arch') h = `<path d="M${x} ${y + H}V${y + w/2}a${w/2} ${w/2} 0 0 1 ${w} 0V${y + H}z" ${gl}/><path d="M50 ${y + 4}V${y + H}" ${st}/>`;
+    else { h = `<rect x="${x}" y="${y}" width="${w}" height="${H}" rx="2" ${gl}/>`;
+      if (p.style === 'zweifluegel') h += `<path d="M50 ${y}v${H}" ${st}/>`;
+      if (p.style === 'sprossen') h += `<path d="M50 ${y}v${H}M${x} ${y + H/2}h${w}M${x + w/4} ${y}v${H}M${x + w*3/4} ${y}v${H}" ${st} stroke-width="1.6"/>`;
+      if (p.style !== 'rahmenlos') h += `<path d="M${x - 4} ${y + H + 3}h${w + 8}" ${st} stroke-width="3"/>`; }
+  } else if (kind === 'door') {
+    const dbl = p.style === 'doppel', w = dbl ? 60 : 38, x = 50 - w/2, y = 10, H = 80;
+    h = `<rect x="${x - 4}" y="${y - 4}" width="${w + 8}" height="${H + 4}" ${st}/>`;
+    if (p.style === 'schiebe') h += `<rect x="${x}" y="${y}" width="${w*.6}" height="${H}" fill="#e9e2d6" ${st}/><rect x="${x + w*.4}" y="${y + 1}" width="${w*.6}" height="${H - 1}" fill="#f6f1e8" ${st}/><path d="M${x + 6} ${y - 10}h${w - 12}m-5 -4l5 4-5 4" ${st} stroke-width="1.8"/>`;
+    else { const leaves = dbl ? [[x, w/2], [x + w/2, w/2]] : [[x, w]];
+      for (const [lx, lw] of leaves) { h += `<rect x="${lx}" y="${y}" width="${lw}" height="${H}" fill="#f3ede3" ${st}/>`;
+        if (p.style === 'kassette') h += `<rect x="${lx + 6}" y="${y + 8}" width="${lw - 12}" height="${H*.36}" ${st} stroke-width="1.6"/><rect x="${lx + 6}" y="${y + H*.5}" width="${lw - 12}" height="${H*.4}" ${st} stroke-width="1.6"/>`;
+        if (p.style === 'glas') h += `<rect x="${lx + 7}" y="${y + 8}" width="${lw - 14}" height="${H*.45}" ${gl} stroke-width="1.6"/>`;
+        if (p.style === 'modern') h += `<rect x="${lx + 6}" y="${y + 8}" width="6" height="${H - 16}" ${gl} stroke-width="1.4"/>`; }
+      h += p.style === 'modern' ? `<path d="M${x + w - 7} ${y + 30}v24" ${st} stroke-width="3"/>` : dbl ? `<path d="M46 52h-5M54 52h5" ${st} stroke-width="3"/>` : `<path d="M${x + w - 8} 52h-6" ${st} stroke-width="3"/>`; }
+  } else if (kind === 'open') {
+    const w = (p.width || 100) >= 200 ? 76 : (p.width || 100) >= 120 ? 56 : 44, x = 50 - w/2, y = 12, H = 78;
+    h = p.shape === 'arch' ? `<path d="M${x} ${y + H}V${y + w/2}a${w/2} ${w/2} 0 0 1 ${w} 0V${y + H}" ${st} stroke-width="${p.style === 'zarge' ? 5 : 2.2}" ${p.style === 'ohne' ? 'stroke-dasharray="5 4"' : ''}/>`
+      : `<path d="M${x} ${y + H}V${y}h${w}V${y + H}" ${st} stroke-width="${p.style === 'zarge' ? 5 : 2.2}" ${p.style === 'ohne' ? 'stroke-dasharray="5 4"' : ''}/>`;
+    h += `<path d="M12 ${y + H}h76" ${st} stroke-width="1.6"/>`;
+  }
+  return `<svg viewBox="0 0 100 96">${h}</svg>`;
+}
+let pTarget = {room:null, edge:null};
+function partsRoom() {
+  const rs = R(); if (!rs.length) return null;
+  let r = rs.find(x => x.id === pTarget.room);
+  if (!r && sel) { const o = find(sel.t, sel.id); if (sel.t === 'room') r = o; else if (sel.t === 'open') r = rs.find(x => x.open.some(q => q.id === sel.id)); else if (sel.t === 'item' && o) r = roomAt(o.x, o.y); }
+  if (!r) r = roomAt(V.cx, V.cy) || rs[0];
+  if (pTarget.room !== r.id) pTarget = {room:r.id, edge:null};
+  return r;
+}
+function roomMini(r, eSel) {
+  const B = r.pts.reduce((b, p) => ({a:Math.min(b.a, p.x), b:Math.min(b.b, p.y), c:Math.max(b.c, p.x), d:Math.max(b.d, p.y)}), {a:1e9, b:1e9, c:-1e9, d:-1e9});
+  const sc = Math.min(96/(B.c - B.a || 1), 70/(B.d - B.b || 1)), tx = p => 7 + (p.x - B.a)*sc + (96 - (B.c - B.a)*sc)/2, ty = p => 7 + (p.y - B.b)*sc + (70 - (B.d - B.b)*sc)/2;
+  const n = r.pts.length;
+  return `<svg class="room-mini" viewBox="0 0 110 84"><polygon points="${r.pts.map(p => tx(p) + ',' + ty(p)).join(' ')}"/>${r.pts.map((p, i) => { const q = r.pts[(i + 1) % n]; return `<line data-act="pWall" data-e="${i}" class="${i === eSel ? 'on' : ''}" x1="${tx(p)}" y1="${ty(p)}" x2="${tx(q)}" y2="${ty(q)}"/>`; }).join('')}${r.pts.map((p, i) => { const q = r.pts[(i + 1) % n], e = edge(r, i); return `<text x="${(tx(p) + tx(q))/2 + e.nx*sc*0 + e.nx*9}" y="${(ty(p) + ty(q))/2 + e.ny*9}">${i + 1}</text>`; }).join('')}</svg>`;
+}
+function openParts() {
+  const r = partsRoom();
+  const stairs = CAT.map((c, i) => [c, i]).filter(([c]) => c.g === 'Treppen');
+  const sec = (t, kind, list) => `<div class="ghead"><b>${t}</b><small>${list.length}</small></div><div class="cards">${list.map((p, i) => `<button class="card" data-act="addPart" data-kind="${kind}" data-i="${i}" ${r ? '' : 'disabled'}><div class="th">${partSvg(kind, p)}</div><div class="tx"><b>${esc(p.n)}</b><small>${p.width || {window:120, door:85, open:100}[kind]} × ${p.height || {window:140, door:210, open:215}[kind]} cm</small></div></button>`).join('')}</div>`;
+  openModal('Bauteile', `
+    ${r ? `<div class="target">${roomMini(r, pTarget.edge)}<div class="tsel">
+      <label>Einsetzen in Raum<select id="pRoom">${R().map(x => `<option value="${x.id}" ${x.id === r.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
+      <label>Wand<select id="pEdge"><option value="">Automatisch</option>${r.pts.map((_, i) => `<option value="${i}" ${i === pTarget.edge ? 'selected' : ''}>Wand ${i + 1} · ${Math.round(innerLen(r, i))} cm</option>`).join('')}</select></label></div></div>
+      <p class="hint" style="margin:0 2px">Wand in der Skizze antippen. Danach im Plan an die richtige Stelle ziehen.</p>`
+      : '<p class="hint">Lege zuerst einen Raum an – Fenster und Türen sitzen immer in einer Wand.</p>'}
+    ${sec('🪟 Fenster', 'window', PARTS_WIN)}
+    ${sec('🚪 Türen', 'door', PARTS_DOOR)}
+    ${sec('⬜ Durchgänge', 'open', PARTS_OPEN)}
+    <div class="ghead"><b>🪜 Treppen</b><small>${stairs.length}</small></div><div class="cards">${stairs.map(([c, i]) => card(c, 'addCat', `data-i="${i}"`)).join('')}</div>
+    <p class="hint" style="margin-top:10px">Treppen verbinden Etagen – die Höhe passt sich automatisch an die Etage darüber an.</p>`, 'parts');
+  $('#mbody').querySelectorAll('.card[data-act="addCat"]').forEach(cd => { const im = cd.querySelector('img[data-th]'); if (im) im._it = catItemObj(CAT[+cd.dataset.i]); });
+  thumbsLater($('#mbody'));
+  $('#pRoom')?.addEventListener('change', e => { pTarget = {room:e.target.value, edge:null}; openParts(); });
+  $('#pEdge')?.addEventListener('change', e => { pTarget.edge = e.target.value === '' ? null : +e.target.value; openParts(); });
+}
+function addPart(kind, i) {
+  const r = partsRoom(); if (!r) return;
+  const p = {...({window:PARTS_WIN, door:PARTS_DOOR, open:PARTS_OPEN}[kind][i])}; const name = p.n; delete p.n;
+  const n = newOpen(kind, r, pTarget.edge ?? undefined); Object.assign(n, p);
+  const L = edge(r, n.edge).L; n.width = Math.min(n.width, Math.max(40, L - 30)); n.offset = Math.max(0, snap(L/2 - n.width/2));
+  r.open.push(n); sel = {t:'open', id:n.id}; closeModal(); changed(true); toast(`${name} in ${r.name} · Wand ${n.edge + 1} eingesetzt – im Plan verschieben`);
 }
 
 /* ---- Fotos ---- */
@@ -1529,7 +1772,9 @@ async function importBackup(file) {
 }
 function openData() {
   const data = JSON.stringify(S);
-  openModal('Daten sichern', `
+  openModal('Mehr', `
+    <button class="shopbanner" data-act="shopNew"><span>🛠</span><div><b>Möbel-Werkstatt</b><small>Möbel anpassen oder aus Bauteilen selbst bauen</small></div></button>
+    <div class="sub">Daten sichern</div>
     <p class="hint">Alles liegt nur in diesem Browser. Löschst du die Browserdaten oder wechselst das Handy, ist es weg – deshalb ab und zu ein Backup machen (z. B. in Google Drive speichern).</p>
     <div class="sub">Komplettes Backup (mit Fotos & Videos)</div>
     <div class="actions" style="margin-top:4px"><button class="pri" data-act="bkOut">⬇ Backup herunterladen</button><label class="btn">⬆ Backup laden<input type="file" class="vh" id="bkIn" accept=".json,application/json"></label></div>
