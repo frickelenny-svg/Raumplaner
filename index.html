@@ -747,7 +747,7 @@ function defaults() {
   return {rooms:[a, b], items:[], media:[], bg:null, floors:[{id:'f0', name:'Erdgeschoss', elev:0}], cur:'f0', ext:extDefaults()};
 }
 function extDefaults() {
-  return {roof:{type:'gable', pitch:35, over:40, dir:'auto', flip:false, mat:{t:'roof', c:'#8e3b2a'}},
+  return {roof:{type:'gable', pitch:35, over:40, dir:'auto', flip:false, mat:{t:'roof', c:'#8e3b2a'}, mode:'house', knee:0, ridge:50, teeth:3, dormers:0, dormerStyle:'gable', dormerSide:'front', skylights:0, solar:false, chimney:false},
     facade:{mat:{t:'plaster', c:'#efe9df'}, base:true, baseH:40, baseMat:{t:'concrete', c:'#8e8c88'}},
     win:{sill:true, shutters:false, shutC:'#3d5a4a', trim:false, trimC:'#ffffff'},
     door:{id:'', canopy:true, lamp:true},
@@ -2967,39 +2967,131 @@ function topFloorInfo() {
   return fl[fl.length - 1];
 }
 function buildRoof(grp, ceMax) {
-  const X = S.ext.roof, topF = topFloorInfo(); if (!topF || X.type === 'none') return;
-  const ov = clamp(+X.over || 0, 0, 150)/100, tan = Math.tan(clamp(+X.pitch || 30, 3, 65)*Math.PI/180);
-  // niedrigere, nicht überbaute Räume: Flachdach
+  const X = S.ext.roof, topF = topFloorInfo(); if (!topF || X.type === 'none' && X.mode !== 'rooms') return;
+  // niedrigere, nicht überbaute Räume
   for (const r of S.rooms) {
     const f = S.floors.find(q => q.id === r.lvl); if (!f || f.id === topF.id || f.elev > ceMax) continue;
     const lp = labelPoint(r);
     if (S.rooms.some(q => { const fq = S.floors.find(z => z.id === q.lvl); return fq && fq.elev > f.elev && pointInPoly(q.pts, lp.x, lp.y); })) continue;
-    flatRoof(r, (f.elev + r.h)/100, X.type === 'flat' ? X.mat : {t:'gravel', c:'#a59f93'}, grp, .05);
+    if (X.mode === 'rooms' && r.roof?.type && r.roof.type !== 'flat') roofOver(grp, [r], (f.elev + r.h)/100, {...X, ...r.roof});
+    else if (!(X.mode === 'rooms' && r.roof?.type === 'none')) flatRoof(r, (f.elev + r.h)/100, X.type === 'flat' ? X.mat : {t:'gravel', c:'#a59f93'}, grp, .05);
   }
   if (topF.elev > ceMax) return;
-  const rooms = S.rooms.filter(r => r.lvl === topF.id), y0 = (topF.elev + Math.max(...rooms.map(r => r.h)))/100;
-  if (X.type === 'flat') { for (const r of rooms) flatRoof(r, y0, X.mat, grp, Math.min(ov, .3)); return; }
+  const rooms = S.rooms.filter(r => r.lvl === topF.id);
+  if (X.mode === 'rooms') { for (const r of rooms) { const cfg = {...X, ...(r.roof || {})}; if (cfg.type !== 'none') roofOver(grp, [r], (topF.elev + r.h)/100, cfg); } }
+  else roofOver(grp, rooms, (topF.elev + Math.max(...rooms.map(r => r.h)))/100, X);
+}
+// Ein Dach über die Grundfläche (Rechteck) der übergebenen Räume
+function roofOver(grp, rooms, yWall, X) {
+  const fm = S.ext.facade.mat, mat = X.mat || S.ext.roof.mat;
+  if (X.type === 'flat') { for (const r of rooms) flatRoof(r, yWall, mat, grp, Math.min((+X.over || 0)/100, .3)); return; }
+  const ov = clamp(+X.over || 0, 0, 150)/100, pitch = clamp(+X.pitch || 30, 3, 70), tan = Math.tan(pitch*Math.PI/180), knee = clamp(+X.knee || 0, 0, 200)/100;
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
   for (const r of rooms) for (const q of r.pts) { x0 = Math.min(x0, q.x/100); x1 = Math.max(x1, q.x/100); z0 = Math.min(z0, q.y/100); z1 = Math.max(z1, q.y/100); }
   const alongX = X.dir === 'x' ? true : X.dir === 'z' ? false : (x1 - x0) >= (z1 - z0);
-  // lokale Koordinaten: a entlang First, b quer
-  const [a0, a1, b0, b1] = alongX ? [x0, x1, z0, z1] : [z0, z1, x0, x1];
-  const P = (a, y, b) => alongX ? new THREE.Vector3(a, y, b) : new THREE.Vector3(b, y, a);
-  const A = a1 - a0, B = b1 - b0, bm = (b0 + b1)/2, ye = y0 - ov*tan, fm = S.ext.facade.mat;
-  if (X.type === 'gable') {
-    const yr = y0 + B/2*tan;
-    roofMesh([[P(a0 - ov, ye, b0 - ov), P(a1 + ov, ye, b0 - ov), P(a1 + ov, yr, bm), P(a0 - ov, yr, bm)], [P(a1 + ov, ye, b1 + ov), P(a0 - ov, ye, b1 + ov), P(a0 - ov, yr, bm), P(a1 + ov, yr, bm)]], X.mat, grp);
-    wallPoly([[P(a0, y0, b0), P(a0, y0, b1), P(a0, yr, bm)], [P(a1, y0, b0), P(a1, y0, b1), P(a1, yr, bm)]], fm, grp);
-  } else if (X.type === 'hip') {
-    const sw = A < B, [c0, c1, d0, d1] = sw ? [b0, b1, a0, a1] : [a0, a1, b0, b1], Q = sw ? (c, y, d) => P(d, y, c) : P;
-    const D = d1 - d0, dm = (d0 + d1)/2, yr = y0 + D/2*tan; let r0 = c0 + D/2, r1 = c1 - D/2; if (r0 > r1) r0 = r1 = (c0 + c1)/2;
-    const E00 = Q(c0 - ov, ye, d0 - ov), E10 = Q(c1 + ov, ye, d0 - ov), E11 = Q(c1 + ov, ye, d1 + ov), E01 = Q(c0 - ov, ye, d1 + ov), R0 = Q(r0, yr, dm), R1 = Q(r1, yr, dm);
-    roofMesh([[E00, E10, R1, R0], [E11, E01, R0, R1], [E01, E00, R0], [E10, E11, R1]], X.mat, grp);
-  } else if (X.type === 'shed') {
-    const [h0, h1] = X.flip ? [b1, b0] : [b0, b1], sg = Math.sign(h1 - h0), yh = y0 + B*tan;
-    roofMesh([[P(a0 - ov, yh + ov*tan, h0 - sg*ov), P(a1 + ov, yh + ov*tan, h0 - sg*ov), P(a1 + ov, ye, h1 + sg*ov), P(a0 - ov, ye, h1 + sg*ov)]], X.mat, grp);
-    wallPoly([[P(a0, y0, h1), P(a0, y0, h0), P(a0, yh, h0)], [P(a1, y0, h1), P(a1, y0, h0), P(a1, yh, h0)], [P(a0, y0, h0), P(a1, y0, h0), P(a1, yh, h0), P(a0, yh, h0)]], fm, grp);
+  let [a0, a1, b0, b1] = alongX ? [x0, x1, z0, z1] : [z0, z1, x0, x1];
+  let flipB = !!X.flip;
+  const P = (a, y, b) => { if (flipB) b = b0 + b1 - b; return alongX ? new THREE.Vector3(a, y, b) : new THREE.Vector3(b, y, a); };
+  const A = a1 - a0, B = b1 - b0, y0 = yWall + knee;
+  // Kniestock: Wandstreifen rundum
+  if (knee > 0) wallPoly([[P(a0, yWall, b0), P(a1, yWall, b0), P(a1, y0, b0), P(a0, y0, b0)], [P(a0, yWall, b1), P(a1, yWall, b1), P(a1, y0, b1), P(a0, y0, b1)], [P(a0, yWall, b0), P(a0, yWall, b1), P(a0, y0, b1), P(a0, y0, b0)], [P(a1, yWall, b0), P(a1, yWall, b1), P(a1, y0, b1), P(a1, y0, b0)]], fm, grp);
+  const ye = y0 - ov*tan, T = X.type;
+  const extras = []; // Flächen für Gauben/Dachfenster/Solar: {side, yAt(b), bLo, bHi}
+  if (T === 'gable' || T === 'mansard') {
+    const rp = clamp(+X.ridge || 50, 15, 85)/100, bm = b0 + B*rp;
+    if (T === 'gable') {
+      const yr = y0 + (bm - b0)*tan, t2 = (yr - y0)/(b1 - bm), ye2 = y0 - ov*t2;
+      roofMesh([[P(a0 - ov, ye, b0 - ov), P(a1 + ov, ye, b0 - ov), P(a1 + ov, yr, bm), P(a0 - ov, yr, bm)], [P(a1 + ov, ye2, b1 + ov), P(a0 - ov, ye2, b1 + ov), P(a0 - ov, yr, bm), P(a1 + ov, yr, bm)]], mat, grp);
+      wallPoly([[P(a0, y0, b0), P(a0, y0, b1), P(a0, yr, bm)], [P(a1, y0, b0), P(a1, y0, b1), P(a1, yr, bm)]], fm, grp);
+      extras.push({side:0, tan, y:b => y0 + (b - b0)*tan, lo:b0, hi:bm}, {side:1, tan:t2, y:b => y0 + (b1 - b)*t2, lo:bm, hi:b1});
+      roofTop(grp, X, P, a0, a1, yr, bm);
+    } else {
+      const tl = Math.tan(72*Math.PI/180), hm = Math.min(B*.28*tl, 2.2), ins = hm/tl, yb = y0 + hm, Bi = B - 2*ins, yr = yb + Bi/2*tan, ovl = Math.min(ov, .2);
+      const L0 = P(a0 - ovl, y0 - ovl*tl*.3, b0 - ovl), L1 = P(a1 + ovl, y0 - ovl*tl*.3, b0 - ovl), K0 = P(a0 - ovl, yb, b0 + ins), K1 = P(a1 + ovl, yb, b0 + ins), M0 = P(a0 - ovl, yb, b1 - ins), M1 = P(a1 + ovl, yb, b1 - ins), N0 = P(a0 - ovl, y0 - ovl*tl*.3, b1 + ovl), N1 = P(a1 + ovl, y0 - ovl*tl*.3, b1 + ovl), R0 = P(a0 - ovl, yr, b0 + B/2), R1 = P(a1 + ovl, yr, b0 + B/2);
+      roofMesh([[L0, L1, K1, K0], [N1, N0, M0, M1], [K0, K1, R1, R0], [M1, M0, R0, R1]], mat, grp);
+      wallPoly([[P(a0, y0, b0), P(a0, y0, b1), P(a0, yb, b1 - ins), P(a0, yr, b0 + B/2), P(a0, yb, b0 + ins)], [P(a1, y0, b0), P(a1, y0, b1), P(a1, yb, b1 - ins), P(a1, yr, b0 + B/2), P(a1, yb, b0 + ins)]], fm, grp);
+      extras.push({side:0, tan:tl, y:b => y0 + (b - b0)*tl, lo:b0, hi:b0 + ins, steep:true}, {side:1, tan:tl, y:b => y0 + (b1 - b)*tl, lo:b1 - ins, hi:b1, steep:true});
+      roofTop(grp, X, P, a0, a1, yr, b0 + B/2);
+    }
+  } else if (T === 'hip' || T === 'pyramid' || T === 'halfhip') {
+    const sw = A < B && T !== 'halfhip', [c0, c1, d0, d1] = sw ? [b0, b1, a0, a1] : [a0, a1, b0, b1], Q = sw ? (c, y, d) => P(d, y, c) : P;
+    const D = d1 - d0, dm = (d0 + d1)/2, yr = y0 + D/2*tan;
+    let r0 = c0 + D/2, r1 = c1 - D/2; if (T === 'pyramid' || r0 > r1) r0 = r1 = (c0 + c1)/2;
+    const yrP = T === 'pyramid' ? y0 + Math.min(c1 - c0, D)/2*tan : yr;
+    const E00 = Q(c0 - ov, ye, d0 - ov), E10 = Q(c1 + ov, ye, d0 - ov), E11 = Q(c1 + ov, ye, d1 + ov), E01 = Q(c0 - ov, ye, d1 + ov);
+    if (T === 'halfhip') {
+      const yk = y0 + (yr - y0)*.62, dk = (yk - y0)/tan, cc = (yr - yk)/tan, R0 = Q(c0 + cc, yr, dm), R1 = Q(c1 - cc, yr, dm);
+      const K00 = Q(c0 - ov, yk, d0 + dk), K01 = Q(c0 - ov, yk, d1 - dk), K10 = Q(c1 + ov, yk, d0 + dk), K11 = Q(c1 + ov, yk, d1 - dk);
+      roofMesh([[E00, E10, K10, R1, R0, K00], [E11, E01, K01, R0, R1, K11], [K01, K00, R0], [K10, K11, R1]], mat, grp);
+      wallPoly([[Q(c0, y0, d0), Q(c0, y0, d1), Q(c0, yk, d1 - dk), Q(c0, yk, d0 + dk)], [Q(c1, y0, d0), Q(c1, y0, d1), Q(c1, yk, d1 - dk), Q(c1, yk, d0 + dk)]], fm, grp);
+    } else {
+      const R0 = Q(r0, yrP, dm), R1 = Q(r1, yrP, dm);
+      roofMesh([[E00, E10, R1, R0], [E11, E01, R0, R1], [E01, E00, R0], [E10, E11, R1]], mat, grp);
+    }
+    if (!sw) { extras.push({side:0, tan, y:b => y0 + (b - b0)*tan, lo:b0, hi:dm, hip:true}, {side:1, tan, y:b => y0 + (b1 - b)*tan, lo:dm, hi:b1, hip:true}); roofTop(grp, X, P, r0 - (T === 'pyramid' ? 0 : 0), r1, yrP, dm); }
+  } else if (T === 'shed') {
+    const yh = y0 + B*tan;
+    roofMesh([[P(a0 - ov, yh + ov*tan, b0 - ov), P(a1 + ov, yh + ov*tan, b0 - ov), P(a1 + ov, ye, b1 + ov), P(a0 - ov, ye, b1 + ov)]], mat, grp);
+    wallPoly([[P(a0, y0, b1), P(a0, y0, b0), P(a0, yh, b0)], [P(a1, y0, b1), P(a1, y0, b0), P(a1, yh, b0)], [P(a0, y0, b0), P(a1, y0, b0), P(a1, yh, b0), P(a0, yh, b0)]], fm, grp);
+    extras.push({side:1, tan, y:b => y0 + (b1 - b)*tan, lo:b0, hi:b1});
+    roofTop(grp, X, P, a0, a1, yh, b0 + .3);
+  } else if (T === 'butterfly') {
+    const bm = (b0 + b1)/2, yE = y0 + B/2*tan;
+    roofMesh([[P(a0 - ov, yE + ov*tan, b0 - ov), P(a1 + ov, yE + ov*tan, b0 - ov), P(a1 + ov, y0, bm), P(a0 - ov, y0, bm)], [P(a1 + ov, yE + ov*tan, b1 + ov), P(a0 - ov, yE + ov*tan, b1 + ov), P(a0 - ov, y0, bm), P(a1 + ov, y0, bm)]], mat, grp);
+    wallPoly([[P(a0, y0, b0), P(a0, yE, b0), P(a0, y0, bm)], [P(a0, y0, b1), P(a0, yE, b1), P(a0, y0, bm)], [P(a1, y0, b0), P(a1, yE, b0), P(a1, y0, bm)], [P(a1, y0, b1), P(a1, yE, b1), P(a1, y0, bm)],
+      [P(a0, y0, b0), P(a1, y0, b0), P(a1, yE, b0), P(a0, yE, b0)], [P(a0, y0, b1), P(a1, y0, b1), P(a1, yE, b1), P(a0, yE, b1)]], fm, grp);
+    extras.push({side:0, tan, y:b => yE - (b - b0)*tan, lo:b0, hi:bm, inv:true}, {side:1, tan, y:b => yE - (b1 - b)*tan, lo:bm, hi:b1, inv:true});
+  } else if (T === 'barrel') {
+    const rise = Math.min(B/2, B/2*tan*.6 + .3), n = 16, pts = [];
+    for (let i = 0; i <= n; i++) { const t = i/n, b = b0 - ov + t*(B + 2*ov), u = (b - (b0 + b1)/2)/(B/2 + ov); pts.push([b, y0 + rise*(1 - u*u) - (ov > 0 ? 0 : 0)]); }
+    const faces = []; for (let i = 0; i < n; i++) faces.push([P(a0 - ov, pts[i][1], pts[i][0]), P(a1 + ov, pts[i][1], pts[i][0]), P(a1 + ov, pts[i + 1][1], pts[i + 1][0]), P(a0 - ov, pts[i + 1][1], pts[i + 1][0])].map(v => v));
+    roofMesh(faces.map(F => F[0].y > F[2].y ? F : F), mat, grp);
+    const endP = []; for (let i = 0; i <= n; i++) { const b = b0 + i/n*B, u = (b - (b0 + b1)/2)/(B/2 + ov); endP.push([b, y0 + rise*(1 - u*u)]); }
+    for (const a of [a0, a1]) wallPoly([[P(a, y0, b0), ...endP.map(([b, y]) => P(a, y, b)), P(a, y0, b1)].reverse()], fm, grp);
+  } else if (T === 'saw') {
+    const n = clamp(Math.round(+X.teeth || 3), 2, 8), tw = B/n, rise = tw*tan, glassM = {t:'plain', c:'#9fc3d6'};
+    const faces = [], walls = [];
+    for (let i = 0; i < n; i++) { const s0 = b0 + i*tw, s1 = s0 + tw, ov0 = i === 0 ? ov : 0, ov1 = i === n - 1 ? ov : 0;
+      faces.push([P(a0 - ov, y0 - ov0*tan, s0 - ov0), P(a1 + ov, y0 - ov0*tan, s0 - ov0), P(a1 + ov, y0 + rise, s1), P(a0 - ov, y0 + rise, s1)]);
+      walls.push([P(a0, y0, s0), P(a0, y0, s1), P(a0, y0 + rise, s1)], [P(a1, y0, s0), P(a1, y0, s1), P(a1, y0 + rise, s1)]);
+      wallPoly([[P(a0, y0, s1), P(a1, y0, s1), P(a1, y0 + rise - .05, s1), P(a0, y0 + rise - .05, s1)]], glassM, grp); }
+    roofMesh(faces, mat, grp); wallPoly(walls, fm, grp);
   }
+  // ---- Extras ----
+  const sideOf = k => extras.find(e => e.side === k) || extras[0];
+  const nD = clamp(Math.round(+X.dormers || 0), 0, 8);
+  if (nD && extras.length && !extras[0].inv) {
+    for (const k of X.dormerSide === 'both' ? [0, 1] : [X.dormerSide === 'back' ? 1 : 0]) {
+      const e = sideOf(k); if (!e) continue;
+      const dw = clamp(A/(nD*2.2), .9, 2.2), dh = 1.25, run = e.hi - e.lo; if (run < .8) continue;
+      const bF = k === 0 ? e.lo + run*.22 : e.hi - run*.22, yF = e.y(bF), bD = k === 0 ? bF + dh/e.tan : bF - dh/e.tan, sg = k === 0 ? 1 : -1;
+      for (let i = 0; i < nD; i++) {
+        const ac = a0 + A*(i + .5)/nD;
+        // Korpus
+        wallPoly([[P(ac - dw/2, yF - .05, bF), P(ac + dw/2, yF - .05, bF), P(ac + dw/2, yF + dh, bF), P(ac - dw/2, yF + dh, bF)]], fm, grp);
+        for (const sx of [-1, 1]) wallPoly([[P(ac + sx*dw/2, yF - .05, bF), P(ac + sx*dw/2, yF + dh, bF), P(ac + sx*dw/2, yF + dh, bD)]], fm, grp);
+        const gl = new THREE.Mesh(new THREE.PlaneGeometry(dw*.62, dh*.62), new THREE.MeshStandardMaterial({color:'#3d5566', roughness:.1, metalness:.4, side:THREE.DoubleSide})); gl.position.copy(P(ac, yF + dh*.47, bF - sg*.012)); gl.lookAt(P(ac, yF + dh*.47, bF - sg*2)); grp.add(gl);
+        const fr = new THREE.Mesh(new THREE.PlaneGeometry(dw*.7, dh*.7), new THREE.MeshStandardMaterial({color:'#ffffff', side:THREE.DoubleSide})); fr.position.copy(P(ac, yF + dh*.47, bF - sg*.008)); fr.lookAt(P(ac, yF + dh*.47, bF - sg*2)); grp.add(fr);
+        if (X.dormerStyle === 'shed') roofMesh([[P(ac - dw/2 - .1, yF + dh + .05, bF - sg*.2), P(ac + dw/2 + .1, yF + dh + .05, bF - sg*.2), P(ac + dw/2 + .1, e.y(bD) + .25, bD + sg*.2), P(ac - dw/2 - .1, e.y(bD) + .25, bD + sg*.2)]], mat, grp);
+        else { const yt = yF + dh + dw/2*.75; roofMesh([[P(ac - dw/2 - .12, yF + dh - .08, bF - sg*.25), P(ac, yt, bF - sg*.25), P(ac, yt, bD), P(ac - dw/2 - .12, yF + dh - .08, bD)], [P(ac, yt, bF - sg*.25), P(ac + dw/2 + .12, yF + dh - .08, bF - sg*.25), P(ac + dw/2 + .12, yF + dh - .08, bD), P(ac, yt, bD)]], mat, grp);
+          wallPoly([[P(ac - dw/2, yF + dh, bF), P(ac + dw/2, yF + dh, bF), P(ac, yt - .05, bF)]], fm, grp); }
+      }
+    }
+  }
+  const panel = (e, ac, bc, pw, pl, m3) => { // Fläche auf der Dachschräge
+    const run = pl/Math.sqrt(1 + e.tan*e.tan)/2, sg = (e.side === 0) !== !!e.inv ? 1 : -1;
+    const bA = bc - run, bB = bc + run, lift = .04;
+    const q = [P(ac - pw/2, e.y(bA) + lift, bA), P(ac + pw/2, e.y(bA) + lift, bA), P(ac + pw/2, e.y(bB) + lift, bB), P(ac - pw/2, e.y(bB) + lift, bB)];
+    const gg = new THREE.BufferGeometry().setFromPoints([q[0], q[1], q[2], q[0], q[2], q[3]]); gg.computeVertexNormals(); grp.add(new THREE.Mesh(gg, m3));
+  };
+  const nS = clamp(Math.round(+X.skylights || 0), 0, 12);
+  if (nS && extras.length) { const e = sideOf(X.dormerSide === 'back' || X.dormerSide === 'both' ? 0 : 1), sm = new THREE.MeshStandardMaterial({color:'#2f4250', roughness:.1, metalness:.5, side:THREE.DoubleSide}), run = e.hi - e.lo;
+    for (let i = 0; i < nS; i++) panel(e, a0 + A*(i + .5)/nS, (e.lo + e.hi)/2 + (e.side === 0 ? -run*.1 : run*.1), .78, 1.18, sm); }
+  if (X.solar && extras.length) { const e = sideOf(0), sm = new THREE.MeshStandardMaterial({color:'#1c2c4a', roughness:.25, metalness:.6, side:THREE.DoubleSide}), run = e.hi - e.lo, rows = Math.max(1, Math.floor(run*Math.sqrt(1 + e.tan*e.tan)*.7/1.75)), cols = Math.max(1, Math.floor(A*.8/1.08));
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) panel(e, a0 + A*.1 + (c + .5)*A*.8/cols, e.lo + run*.18 + (r + .5)*run*.64/rows, 1.0, 1.65, sm); }
+}
+function roofTop(grp, X, P, a0, a1, yr, bm) {
+  if (X.chimney) { const ax = a0 + (a1 - a0)*.72, c = P(ax, 0, bm); const ch = box(.55, 1.4, .55, {t:'brick', c:'#8e4a3a'}, c.x, yr - .2 + .7, c.z); grp.add(ch); grp.add(box(.65, .08, .65, {t:'concrete', c:'#6b6864'}, c.x, yr + .54, c.z)); }
 }
 /* ================= Außen: Garten ================= */
 function plotBounds() {
@@ -4078,7 +4170,15 @@ function projAct(act, b) {
 }
 
 /* ================= Außenbereich ================= */
-const ROOFS = {none:'Kein', flat:'Flach', gable:'Satteldach', hip:'Walmdach', shed:'Pultdach'};
+const ROOFS = {none:'Kein Dach', flat:'Flachdach', gable:'Satteldach', hip:'Walmdach', halfhip:'Krüppelwalm', pyramid:'Zeltdach', mansard:'Mansarddach', shed:'Pultdach', butterfly:'Schmetterling', barrel:'Tonnendach', saw:'Sheddach'};
+function roofIcon(t) {
+  const st = 'fill="#c9553f" stroke="#7a2f22" stroke-width="2" stroke-linejoin="round"', wall = '<rect x="18" y="44" width="64" height="30" fill="#efe9df" stroke="#9a948a" stroke-width="2"/>';
+  const R = {none:'', flat:'<rect x="14" y="38" width="72" height="7" ' + st + '/>', gable:'<path d="M10 46L50 16L90 46Z" ' + st + '/>', hip:'<path d="M10 46L32 20H68L90 46Z" ' + st + '/><path d="M32 20L22 46M68 20L78 46" stroke="#7a2f22" stroke-width="1.6"/>',
+    halfhip:'<path d="M10 46L22 28L38 16H62L78 28L90 46Z" ' + st + '/><path d="M22 28H78" stroke="#7a2f22" stroke-width="1.4"/>', pyramid:'<path d="M10 46L50 12L90 46Z" ' + st + '/><path d="M50 12L42 46M50 12L58 46" stroke="#7a2f22" stroke-width="1.4"/>',
+    mansard:'<path d="M12 46L22 26L50 16L78 26L88 46Z" ' + st + '/><path d="M22 26H78" stroke="#7a2f22" stroke-width="1.4"/>', shed:'<path d="M12 46L12 22L88 40L88 46Z" ' + st + '/>',
+    butterfly:'<path d="M10 24L50 40L90 24L90 30L50 46L10 30Z" ' + st + '/>', barrel:'<path d="M12 46Q50 6 88 46Z" ' + st + '/>', saw:'<path d="M12 46L12 30L37 40V30L62 40V30L88 40V46Z" ' + st + '/>'};
+  return `<svg viewBox="0 0 100 80">${t === 'none' ? '<rect x="18" y="44" width="64" height="30" fill="#efe9df" stroke="#9a948a" stroke-width="2" stroke-dasharray="4 3"/>' : wall + R[t]}</svg>`;
+}
 const getP = path => path.split('.').reduce((o, k) => o?.[k], S.ext);
 function setP(path, v) { const ks = path.split('.'), last = ks.pop(); const o = ks.reduce((o, k) => o[k] ||= {}, S.ext); o[last] = v; }
 function findOpen(id) { for (const r of S.rooms) { const o = r.open.find(q => q.id === id); if (o) return {r, o}; } return null; }
@@ -4104,12 +4204,22 @@ function openExt(tab) {
   const X = S.ext, tabs = {roof:'🏠 Dach', facade:'🧱 Fassade', win:'🪟 Fenster', door:'🚪 Haustür', garden:'🌳 Garten'};
   let body = '';
   if (extTab === 'roof') {
-    body = `<div class="sub">Dachform</div>${extSeg('roof.type', ROOFS)}
-      ${X.roof.type !== 'none' && X.roof.type !== 'flat' ? `<div class="g2" style="margin-top:8px">${extNum('roof.pitch', 'Neigung (°)', 3, 65)}${extNum('roof.over', 'Überstand (cm)', 0, 150, 5)}</div>
-        ${X.roof.type !== 'hip' ? `<div class="sub">Firstrichtung</div>${extSeg('roof.dir', {auto:'Automatisch', x:'Links ↔ Rechts', z:'Oben ↕ Unten'})}` : ''}
-        ${X.roof.type === 'shed' ? extChk('roof.flip', 'Hohe Seite umdrehen') : ''}` : ''}
-      ${X.roof.type !== 'none' ? extMat('roof.mat', 'Dacheindeckung', X.roof.type === 'flat' ? ['gravel', 'grass', 'concrete', 'metal', 'plain'] : ['roof', 'slate', 'metal', 'grass', 'plain']) : ''}
-      <p class="hint">Das Dach sitzt auf der obersten Etage und überspannt deren Grundfläche als Rechteck. Tiefer liegende Räume ohne Etage darüber bekommen ein Flachdach. Zu sehen in 3D mit „🏡 Außen“ und beim Laufen.</p>`;
+    const T = X.roof.type, pitched = T !== 'none' && T !== 'flat', topF = topFloorInfo(), trs = topF ? S.rooms.filter(r => r.lvl === topF.id) : [];
+    body = `<div class="sub">Aufbau</div>${extSeg('roof.mode', {house:'🏠 Ein Dach fürs ganze Haus', rooms:'🧩 Jeder Raum eigenes Dach'})}
+      <div class="sub">${X.roof.mode === 'rooms' ? 'Standard-Dachform' : 'Dachform'}</div>
+      <div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(96px,1fr))">${Object.entries(ROOFS).map(([k, l]) => `<button class="card ${k === T ? 'on' : ''}" data-act="extSet" data-path="roof.type" data-v="${k}" style="${k === T ? 'border-color:var(--acc);box-shadow:0 0 0 2px #2a746144' : ''}"><div class="th" style="aspect-ratio:5/4">${roofIcon(k)}</div><div class="tx" style="padding:6px 8px 8px"><b style="font-size:12.5px">${l}</b></div></button>`).join('')}</div>
+      ${X.roof.mode === 'rooms' && trs.length ? `<div class="sub">Dach je Raum (${esc(topF.name)})</div>${trs.map(r => `<div class="g2" style="margin:4px 0;align-items:end"><label>${esc(r.name)}<select data-extroom="${r.id}" data-f="type"><option value="">Standard</option>${opts(ROOFS, r.roof?.type || '')}</select></label><label>Richtung<select data-extroom="${r.id}" data-f="dir">${opts({'':'Standard', x:'Links ↔ Rechts', z:'Oben ↕ Unten'}, r.roof?.dir || '')}</select></label></div>`).join('')}<p class="hint">So kannst du z. B. ein L-förmiges Haus mit zwei Satteldächern oder einen Anbau mit Pultdach bauen.</p>` : ''}
+      ${pitched ? `<div class="sub">Form</div><div class="g2">${extNum('roof.pitch', 'Neigung (°)', 3, 70)}${extNum('roof.over', 'Überstand (cm)', 0, 150, 5)}</div>
+        <div class="g2">${extNum('roof.knee', 'Kniestock (cm)', 0, 200, 10)}${T === 'gable' ? extNum('roof.ridge', 'Firstlage (%)', 15, 85, 5) : T === 'saw' ? extNum('roof.teeth', 'Anzahl Sheds', 2, 8) : '<span></span>'}</div>
+        <label>Neigung feinjustieren<input type="range" min="3" max="70" step="1" data-ext="roof.pitch" value="${X.roof.pitch}"></label>
+        ${!['hip', 'pyramid'].includes(T) ? `<div class="sub">Firstrichtung</div>${extSeg('roof.dir', {auto:'Automatisch', x:'Links ↔ Rechts', z:'Oben ↕ Unten'})}` : ''}
+        ${['shed', 'gable', 'mansard', 'saw', 'halfhip'].includes(T) ? extChk('roof.flip', T === 'shed' || T === 'saw' ? 'Hohe Seite umdrehen' : 'Seiten tauschen (für Firstlage, Gauben)') : ''}
+        <div class="sub">Extras</div>
+        <div class="g2">${extNum('roof.dormers', 'Gauben (Anzahl)', 0, 8)}${extNum('roof.skylights', 'Dachfenster', 0, 12)}</div>
+        ${+X.roof.dormers > 0 ? `${extSeg('roof.dormerStyle', {gable:'Giebelgaube', shed:'Schleppgaube'})}<div style="height:6px"></div>${extSeg('roof.dormerSide', {front:'Vorderseite', back:'Rückseite', both:'Beide Seiten'})}` : ''}
+        ${extChk('roof.solar', '☀️ Solaranlage')}${extChk('roof.chimney', '🧱 Schornstein')}` : ''}
+      ${T !== 'none' || X.roof.mode === 'rooms' ? extMat('roof.mat', 'Dacheindeckung', T === 'flat' ? ['gravel', 'grass', 'concrete', 'metal', 'plain'] : ['roof', 'slate', 'metal', 'cladding', 'grass', 'plain']) : ''}
+      <p class="hint">Das Dach sitzt auf der obersten Etage und überspannt die Grundfläche als Rechteck – mit „Jeder Raum eigenes Dach“ bekommt jeder Raum sein eigenes. Tiefer liegende Räume ohne Etage darüber bekommen ein Flachdach (oder ihr eigenes Dach). In 3D mit „🏡 Außen“ ansehen.</p>`;
   } else if (extTab === 'facade') {
     body = `${extMat('facade.mat', 'Außenwände', ['plaster', 'brick', 'cladding', 'concrete', 'slate', 'tiles', 'plain'])}
       ${extChk('facade.base', 'Sockel unten am Haus')}
@@ -4164,10 +4274,11 @@ document.addEventListener('input', e => {
   if (modalKind !== 'ext') return;
   const el = e.target;
   if (el.dataset.extdoor) { const d = findOpen(S.ext.door.id); if (!d) return; const k = el.dataset.extdoor; if (k === 'style') d.o.style = el.value; else { const v = parseFloat(el.value); if (!(v > 30)) return; d.o[k] = v; } return extChanged(false); }
+  if (el.dataset.extroom) { const r = find('room', el.dataset.extroom); if (!r) return; r.roof ||= {}; if (el.value) r.roof[el.dataset.f] = el.value; else delete r.roof[el.dataset.f]; if (!Object.keys(r.roof).length) delete r.roof; return extChanged(false); }
   if (!el.dataset.ext) return;
   const path = el.dataset.ext;
   if (el.type === 'checkbox') { setP(path, el.checked); return extChanged(true); }
-  if (el.type === 'number') { const v = parseFloat(el.value); if (isNaN(v)) return; setP(path, clamp(v, +el.min, +el.max)); return extChanged(false); }
+  if (el.type === 'number' || el.type === 'range') { const v = parseFloat(el.value); if (isNaN(v)) return; setP(path, clamp(v, +el.min, +el.max)); document.querySelectorAll(`[data-ext="${path}"]`).forEach(o => { if (o !== el) o.value = v; }); return extChanged(false); }
   setP(path, el.value);
   if (path.endsWith('.t')) setP(path.replace(/\.t$/, '.c'), (PRESETS[el.value] || PRESETS.plain)[0]);
   extChanged(el.tagName === 'SELECT');
