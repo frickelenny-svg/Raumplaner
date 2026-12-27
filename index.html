@@ -798,7 +798,7 @@ function extDefaults() {
     facade:{mat:{t:'plaster', c:'#efe9df'}, base:true, baseH:40, baseMat:{t:'concrete', c:'#8e8c88'}},
     win:{sill:true, shutters:false, shutC:'#3d5a4a', trim:false, trimC:'#ffffff'},
     door:{id:'', canopy:true, lamp:true},
-    garden:{on:true, ground:{t:'grass', c:'#6f9a4f'}, margin:600, fence:'none', fenceC:'#c09060'}};
+    garden:{on:true, ground:{t:'grass', c:'#6f9a4f'}, margin:600, fence:'none', fenceC:'#c09060', shape:'auto', pts:null}};
 }
 function migrate(s) {
   s.items ||= []; s.media ||= []; s.custom ||= [];
@@ -1127,7 +1127,13 @@ function renderPlan() {
   const ghost = S.bg && bgURL ? .55 : 1;
   const ptsStr = P => P.map(p => `${p.x},${p.y}`).join(' ');
   // Grundstück / Garten
-  if (S.ext?.garden.on && S.cur === floorsSorted()[0]?.id) { const B = plotBounds(); if (B) h += `<rect x="${B.x}" y="${B.y}" width="${B.w}" height="${B.h}" fill="#7fae5a" fill-opacity=".16" stroke="#5c8a3e" stroke-width="${1.5*px}" ${S.ext.garden.fence === 'none' ? `stroke-dasharray="${8*px} ${5*px}"` : ''} pointer-events="none"/><text x="${B.x + 8*px}" y="${B.y + 16*px}" font-size="${fs}" fill="#4a7232" pointer-events="none">Grundstück</text>`; }
+  if ((S.ext?.garden.on || planMode === 'plot') && S.cur === floorsSorted()[0]?.id) { const PP = plotPoly(), B = plotBounds(); if (PP) {
+    h += `<polygon points="${PP.map(q => q.x + ',' + q.y).join(' ')}" fill="#7fae5a" fill-opacity=".16" stroke="#5c8a3e" stroke-width="${(planMode === 'plot' ? 2.5 : 1.5)*px}" ${S.ext.garden.fence === 'none' && planMode !== 'plot' ? `stroke-dasharray="${8*px} ${5*px}"` : ''} pointer-events="none"/><text x="${B.x + 8*px}" y="${B.y + 16*px}" font-size="${fs}" fill="#4a7232" pointer-events="none">Grundstück · ${(Math.abs(area2(PP))/2/10000).toFixed(0)} m²</text>`;
+    if (planMode === 'plot') PP.forEach((q, i) => { const r = PP[(i + 1) % PP.length], L = Math.round(dist(q, r)), mx = (q.x + r.x)/2, my = (q.y + r.y)/2;
+      h += `<text x="${mx}" y="${my - 8*px}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#3f6b2a" paint-order="stroke" stroke="#fff" stroke-width="${3*px}" pointer-events="none">${(L/100).toFixed(2).replace('.', ',')} m</text>
+        <g data-pm="${i}"><circle cx="${mx}" cy="${my}" r="${11*px}" fill="#fff" stroke="#5c8a3e" stroke-width="${2*px}"/><text x="${mx}" y="${my + 5*px}" text-anchor="middle" font-size="${15*px}" fill="#5c8a3e" font-weight="700">+</text></g>`; });
+    if (planMode === 'plot') PP.forEach((q, i) => h += `<circle data-pv="${i}" cx="${q.x}" cy="${q.y}" r="${13*px}" fill="${plotSel === i ? 'var(--sel)' : '#5c8a3e'}" stroke="#fff" stroke-width="${2.5*px}"/>`);
+  } }
   // Etage darunter als Vorlage (gestrichelt)
   const below = floorsSorted().filter(f => f.elev < curFloor().elev).pop();
   if (below) for (const rm of S.rooms.filter(r => r.lvl === below.id)) h += `<polygon points="${ptsStr(rm.pts)}" fill="#00000008" stroke="#8a8f98" stroke-width="${1.5*px}" stroke-dasharray="${6*px} ${4*px}" pointer-events="none"/>`;
@@ -1274,6 +1280,11 @@ svg.addEventListener('pointerdown', e => {
   }
   const p = toPlan(e);
   if (planMode === 'pin' && pinTarget) { pinTarget.pin = {x:Math.round(p.x), y:Math.round(p.y), dir:pinTarget.pin?.dir ?? -90}; drag = {pinDraft:true, p0:p, moved:false}; renderPlan(); return; }
+  if (planMode === 'plot') {
+    const t = e.target.closest('[data-pv],[data-pm]'), P = S.ext.garden.pts;
+    if (t && P) { let i; if (t.dataset.pm != null) { i = +t.dataset.pm + 1; P.splice(i, 0, {x:snap(p.x), y:snap(p.y)}); plotSel = i; drag = {plotV:true, i, moved:true}; }
+      else { i = +t.dataset.pv; drag = {plotV:true, i, moved:false}; } renderPlan(); return; }
+  }
   if (planMode === 'bgmove' && S.bg) { drag = {bg:true, sx:e.clientX, sy:e.clientY, bx:S.bg.x, by:S.bg.y}; return; }
   const el = planMode ? null : e.target.closest('[data-id]');
   if (el) {
@@ -1312,6 +1323,12 @@ svg.addEventListener('pointermove', e => {
   if (!drag) return;
   const p = toPlan(e);
   if (drag.pinDraft) { if (dist(p, drag.p0) > 8) { pinTarget.pin.dir = Math.round(Math.atan2(p.y - drag.p0.y, p.x - drag.p0.x) * 180 / Math.PI); drag.moved = true; renderPlan(); } return; }
+  if (drag.plotV) {
+    const P = S.ext.garden.pts, n = P.length, tol = 14/V.s; let x = snap(p.x), y = snap(p.y);
+    for (const j of [(drag.i - 1 + n) % n, (drag.i + 1) % n]) { if (Math.abs(x - P[j].x) < tol) x = P[j].x; if (Math.abs(y - P[j].y) < tol) y = P[j].y; }
+    if (x !== P[drag.i].x || y !== P[drag.i].y) { P[drag.i] = {x, y}; drag.moved = true; renderPlan(); }
+    return;
+  }
   if (drag.bg) { S.bg.x = Math.round(drag.bx + (e.clientX - drag.sx)/V.s); S.bg.y = Math.round(drag.by + (e.clientY - drag.sy)/V.s); renderPlan(); return; }
   if (drag.pan) {
     const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
@@ -1372,6 +1389,11 @@ const endPtr = e => {
   ptrs.delete(e.pointerId);
   if (ptrs.size < 2) pinch = null;
   if (!drag || ptrs.size) { if (!ptrs.size) drag = null; return; }
+  if (drag.plotV) {
+    const P = S.ext.garden.pts;
+    if (!drag.moved) { if (plotSel === drag.i) { if (P.length > 3) { P.splice(drag.i, 1); toast('Ecke gelöscht'); } else toast('Mindestens 3 Ecken'); plotSel = null; } else { plotSel = drag.i; toast('Nochmal antippen zum Löschen'); } }
+    drag = null; save(); renderPlan(); return;
+  }
   if (drag.pinDraft) { planMode = null; hideBanner(); save(); const m = pinTarget; pinTarget = null; toast('Standort gespeichert'); renderPlan(); setTimeout(() => openViewerFor(m), 250); }
   else if (drag.bg) save();
   else if (drag.irot) { drag = null; save(); renderPlan(); renderProps(); return; }
@@ -1399,6 +1421,14 @@ svg.addEventListener('wheel', e => {
   renderPlan();
 }, {passive:false});
 
+let plotSel = null;
+function startPlotEdit() {
+  const G = S.ext.garden; if (G.shape !== 'custom' || !(G.pts?.length >= 3)) { G.pts = plotPoly()?.map(q => ({x:q.x, y:q.y})) || plotPreset('rect'); G.shape = 'custom'; }
+  G.on = true; closeModal(); const g0 = floorsSorted()[0]?.id; if (g0 && S.cur !== g0) switchFloor(g0); if (mode !== '2d') setMode('2d');
+  planMode = 'plot'; plotSel = null; sel = null; renderProps();
+  const B = plotBounds(); if (B) { V.cx = B.x + B.w/2; V.cy = B.y + B.h/2; const r = svg.getBoundingClientRect(); V.s = Math.min(r.width/(B.w*1.35), r.height/(B.h*1.35)); }
+  showBanner('Grundstück: Ecken ziehen · „+“ fügt eine Ecke ein · Ecke 2× antippen löscht sie'); renderPlan(); save();
+}
 function showBanner(text, btn = 'Fertig') { $('#btext').textContent = text; $('#bbtn').textContent = btn; $('#banner').hidden = false; }
 function hideBanner() { $('#banner').hidden = true; }
 
@@ -1570,7 +1600,9 @@ document.addEventListener('click', e => {
       S.bg.w *= f; S.bg.x = A.x + (S.bg.x - A.x)*f; S.bg.y = A.y + (S.bg.y - A.y)*f;
       planMode = null; calib = []; hideBanner(); closeModal(); save(); renderPlan(); toast('Maßstab übernommen – jetzt Räume nachzeichnen'); break;
     }
-    case 'bannerDone': planMode = null; pinTarget = null; calib = []; hideBanner(); renderPlan(); break;
+    case 'bannerDone': { const wasPlot = planMode === 'plot'; planMode = null; pinTarget = null; calib = []; plotSel = null; hideBanner(); renderPlan(); if (wasPlot) { save(); if (mode !== '2d') build3D(); toast('Grundstück gespeichert'); } break; }
+    case 'plotEdit': startPlotEdit(); break;
+    case 'plotPreset': { const G = S.ext.garden, B = plotBounds(); G.pts = plotPreset(b.dataset.v, B?.w, B?.h); G.shape = 'custom'; extChanged(true); break; }
     case 'recon': if (sel && sel.t === 'room' && modalKind !== 'photos' && modalKind !== 'recon') phRoom = sel.id; openRecon(); break;
     case 'reconToggle': { const id = b.dataset.id, k = reconSel.indexOf(id); if (k >= 0) reconSel.splice(k, 1); else if (reconSel.length < Math.min(sampleImgs?.maxCount || 6, 10)) reconSel.push(id); else toast('Maximal ' + Math.min(sampleImgs?.maxCount || 6, 10) + ' Fotos'); const r = find('room', phRoom); if (r) r.known = $('#rknown')?.value || r.known; openRecon(); break; }
     case 'reconGo': runRecon(); break;
@@ -1639,7 +1671,8 @@ function addItem(c, target) {
       // freien Platz unterhalb des Hauses suchen (keine Überlappung mit Räumen oder anderen Gartenelementen)
       let a = 1e9, bY = -1e9, c = -1e9; for (const q of R()) for (const p of q.pts) { a = Math.min(a, p.x); c = Math.max(c, p.x); bY = Math.max(bY, p.y); }
       const others = IT().map(o => { const t = Math.abs(Math.sin((o.rot || 0)*Math.PI/180)) > .7; return {x:o.x, y:o.y, hw:(t ? o.d : o.w)/2 + 30, hd:(t ? o.w : o.d)/2 + 30}; });
-      const free = (x, y) => !others.some(o => Math.abs(o.x - x) < o.hw + it.w/2 && Math.abs(o.y - y) < o.hd + it.d/2) && !R().some(r => r.x - 20 < x + it.w/2 && r.x + r.w + 20 > x - it.w/2 && r.y - 20 < y + it.d/2 && r.y + r.d + 20 > y - it.d/2);
+      const PP = plotPoly();
+      const free = (x, y) => (!PP || pointInPoly(PP, x, y)) && !others.some(o => Math.abs(o.x - x) < o.hw + it.w/2 && Math.abs(o.y - y) < o.hd + it.d/2) && !R().some(r => r.x - 20 < x + it.w/2 && r.x + r.w + 20 > x - it.w/2 && r.y - 20 < y + it.d/2 && r.y + r.d + 20 > y - it.d/2);
       let spot = null; const PB = plotBounds() || {x:a - 600, y:bY - 600, w:c - a + 1200, h:1200}, cx0 = (a + c)/2, cy0 = bY + 150 + it.d/2, cand = [];
       for (let x = PB.x + it.w/2 + 20; x <= PB.x + PB.w - it.w/2 - 20; x += 50) for (let y = PB.y + it.d/2 + 20; y <= PB.y + PB.h - it.d/2 - 20; y += 50) cand.push([x, y, Math.hypot(x - cx0, (y - cy0)*1.3) + (y < bY ? 400 : 0)]);
       cand.sort((p, q) => p[2] - q[2]);
@@ -3186,20 +3219,39 @@ function roofTop(grp, X, P, a0, a1, yr, bm) {
   if (X.chimney) { const ax = a0 + (a1 - a0)*.72, c = P(ax, 0, bm); const ch = box(.55, 1.4, .55, {t:'brick', c:'#8e4a3a'}, c.x, yr - .2 + .7, c.z); grp.add(ch); grp.add(box(.65, .08, .65, {t:'concrete', c:'#6b6864'}, c.x, yr + .54, c.z)); }
 }
 /* ================= Außen: Garten ================= */
-function plotBounds() {
+function autoPlot() {
   let a = 1e9, b = 1e9, c = -1e9, d = -1e9;
   for (const r of S.rooms) for (const q of r.pts) { a = Math.min(a, q.x); b = Math.min(b, q.y); c = Math.max(c, q.x); d = Math.max(d, q.y); }
   if (a > c) return null;
   const m = clamp(+S.ext.garden.margin || 0, 0, 5000);
   return {x:a - m, y:b - m, w:c - a + 2*m, h:d - b + 2*m};
 }
+// Grundstück als Polygon (eigene Form) oder automatisch als Rechteck ums Haus
+function plotPoly() {
+  const G = S.ext.garden;
+  if (G.shape === 'custom' && G.pts?.length >= 3) return G.pts;
+  const B = autoPlot(); if (!B) return null;
+  return [{x:B.x, y:B.y}, {x:B.x + B.w, y:B.y}, {x:B.x + B.w, y:B.y + B.h}, {x:B.x, y:B.y + B.h}];
+}
+function plotBounds() {
+  const P = plotPoly(); if (!P) return null;
+  let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const q of P) { a = Math.min(a, q.x); b = Math.min(b, q.y); c = Math.max(c, q.x); d = Math.max(d, q.y); }
+  return {x:a, y:b, w:c - a, h:d - b};
+}
+function plotPreset(kind, W, D) {
+  const B = autoPlot() || {x:-400, y:-400, w:800, h:800}, cx = B.x + B.w/2, cy = B.y + B.h/2;
+  W = Math.max(300, W || B.w); D = Math.max(300, D || B.h);
+  const x0 = snap(cx - W/2), y0 = snap(cy - D/2), x1 = snap(cx + W/2), y1 = snap(cy + D/2), mx = snap(x0 + W*.55), my = snap(y0 + D*.5);
+  return ({rect:[[x0, y0], [x1, y0], [x1, y1], [x0, y1]], L:[[x0, y0], [mx, y0], [mx, my], [x1, my], [x1, y1], [x0, y1]], trap:[[snap(x0 + W*.18), y0], [snap(x1 - W*.18), y0], [x1, y1], [x0, y1]],
+    cut:[[x0, y0], [snap(x1 - W*.3), y0], [x1, snap(y0 + D*.3)], [x1, y1], [x0, y1]], long:[[snap(cx - W*.3), snap(cy - D*.9)], [snap(cx + W*.3), snap(cy - D*.9)], [snap(cx + W*.3), snap(cy + D*.9)], [snap(cx - W*.3), snap(cy + D*.9)]]})[kind].map(([x, y]) => ({x, y}));
+}
 function buildGarden(grp) {
   const G = S.ext.garden; if (!G.on) return;
-  const B = plotBounds(); if (!B) return;
-  const w = B.w/100, d = B.h/100, cx = (B.x + B.w/2)/100, cz = (B.y + B.h/2)/100;
-  const gr = new THREE.Mesh(planeUV(new THREE.PlaneGeometry(w, d), w, d).rotateX(-Math.PI/2), M(G.ground)); gr.position.set(cx, -.0015, cz); grp.add(gr);
+  const PP = plotPoly(); if (!PP) return;
+  const sh = new THREE.Shape(PP.map(q => new THREE.Vector2(q.x/100, -q.y/100))), geo = new THREE.ShapeGeometry(sh).rotateX(-Math.PI/2);
+  const gr = new THREE.Mesh(geo, M(G.ground)); gr.position.y = -.0015; gr.receiveShadow = true; grp.add(gr);
   if (G.fence === 'none') return;
-  const fm = {t:G.fence === 'metal' ? 'plain' : 'wood', c:G.fenceC || '#c09060'}, segs = [[B.x, B.y, B.x + B.w, B.y], [B.x + B.w, B.y, B.x + B.w, B.y + B.h], [B.x + B.w, B.y + B.h, B.x, B.y + B.h], [B.x, B.y + B.h, B.x, B.y]];
+  const fm = {t:G.fence === 'metal' ? 'plain' : 'wood', c:G.fenceC || '#c09060'}, segs = PP.map((q, i) => { const r = PP[(i + 1) % PP.length]; return [q.x, q.y, r.x, r.y]; });
   for (const [ax, ay, bx, by] of segs) {
     const L = Math.hypot(bx - ax, by - ay)/100, ang = Math.atan2(by - ay, bx - ax);
     const it = {id:'fz' + ax + ay, w:L*100, d:G.fence === 'hedge' ? 70 : 6, h:G.fence === 'hedge' ? 170 : G.fence === 'metal' ? 120 : 100, k:G.fence === 'hedge' ? 'hedge' : 'fence', mat:G.fence === 'hedge' ? {t:'plain', c:'#3f6b35'} : fm, opts:{style:G.fence === 'metal' ? 'metal' : 'picket'}, x:(ax + bx)/2, y:(ay + by)/2, rot:ang*180/Math.PI, e:0};
@@ -3364,7 +3416,7 @@ function toParts(it) {
   const m = it.mat, m2 = it.mat2 || defMat2(it), same = (a, b) => a && b && a.t === b.t && String(a.c).toLowerCase() === String(b.c).toLowerCase();
   const pos = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), parts = [];
   g.traverse(o => {
-    if (!o.isMesh || parts.length >= 150) return;
+    if (!o.isMesh || o.isInstancedMesh || parts.length >= 150) return;
     const gp = o.geometry.parameters || {}, ty = o.geometry.type;
     o.matrixWorld.decompose(pos, q, sc);
     let t = 'box', W, H, D, tp;
@@ -3386,7 +3438,241 @@ function toParts(it) {
   g.traverse(disp);
   return parts;
 }
+/* ================= Realistische Pflanzen ================= */
+const plantTex = {};
+function leafCanvas(kind) {
+  if (plantTex[kind]) return plantTex[kind];
+  const N = 256, cv = document.createElement('canvas'); cv.width = cv.height = N; const x = cv.getContext('2d'), R = rng(hash(kind));
+  const leaf = (cx, cy, len, wid, ang, l) => { x.save(); x.translate(cx, cy); x.rotate(ang); const g = x.createLinearGradient(0, -wid, 0, wid); g.addColorStop(0, `hsl(80,12%,${l - 10}%)`); g.addColorStop(.5, `hsl(80,10%,${l + 6}%)`); g.addColorStop(1, `hsl(80,12%,${l - 14}%)`);
+    x.fillStyle = g; x.beginPath(); x.moveTo(0, 0); x.bezierCurveTo(len*.3, -wid, len*.75, -wid*.8, len, 0); x.bezierCurveTo(len*.75, wid*.8, len*.3, wid, 0, 0); x.fill();
+    x.strokeStyle = `hsla(80,10%,${l + 18}%,.55)`; x.lineWidth = Math.max(.6, wid*.12); x.beginPath(); x.moveTo(1, 0); x.lineTo(len*.92, 0); x.stroke(); x.restore(); };
+  if (kind === 'broad') {
+    x.strokeStyle = '#5a4a3a'; x.lineWidth = 3; x.beginPath(); x.moveTo(128, 250); x.quadraticCurveTo(120, 150, 128, 40); x.stroke();
+    for (let i = 0; i < 26; i++) { const t = .1 + i/26*.85, cy = 250 - t*210, side = i % 2 ? 1 : -1, a = side*(.6 + R()*.7) - Math.PI/2*(1 - side)*0; leaf(126 + side*2, cy, 52 + R()*34, 15 + R()*8, side > 0 ? -.5 - R()*.7 : Math.PI + .5 + R()*.7, 55 + R()*30); }
+    for (let i = 0; i < 6; i++) leaf(128, 44, 40 + R()*20, 13, -Math.PI/2 + (R() - .5)*1.4, 65 + R()*25);
+  } else if (kind === 'small') {
+    for (let k = 0; k < 3; k++) { const bx = 50 + k*78, a0 = -Math.PI/2 + (k - 1)*.35; x.strokeStyle = '#5a4a3a'; x.lineWidth = 2; x.beginPath(); x.moveTo(128, 254); x.quadraticCurveTo(bx, 160, bx + Math.cos(a0)*20, 30); x.stroke();
+      for (let i = 0; i < 16; i++) { const t = .15 + i/16*.85, cx = 128 + (bx - 128)*t, cy = 254 - t*215; leaf(cx, cy, 26 + R()*14, 10 + R()*4, (i % 2 ? -.6 : Math.PI + .6) + (R() - .5)*.6, 55 + R()*35); } }
+  } else if (kind === 'willow') {
+    for (let k = 0; k < 3; k++) { const bx = 70 + k*58 + R()*10; x.strokeStyle = '#6b5a3a'; x.lineWidth = 1.6; x.beginPath(); x.moveTo(bx, 0); x.bezierCurveTo(bx + 6, 90, bx - 6, 170, bx + 4, 256); x.stroke();
+      for (let i = 0; i < 30; i++) { const t = i/30, cy = t*250 + 4, cx = bx + Math.sin(t*3)*5; leaf(cx, cy, 30 + R()*16, 4 + R()*2, Math.PI/2 + (i % 2 ? -.5 : .5) + (R() - .5)*.3, 55 + R()*35); } }
+  } else if (kind === 'needle') {
+    x.strokeStyle = '#5a4630'; x.lineWidth = 4; x.beginPath(); x.moveTo(8, 128); x.lineTo(250, 128); x.stroke();
+    for (let k = 0; k < 5; k++) { const sx = 40 + k*45, dir = k % 2 ? 1 : -1; x.lineWidth = 2; x.beginPath(); x.moveTo(sx, 128); x.lineTo(sx + 40, 128 + dir*60); x.stroke(); }
+    for (let i = 0; i < 900; i++) { const t = R(), along = 10 + t*240, side = R() < .5 ? -1 : 1, br = R() < .45; let ox = along, oy = 128;
+      if (br) { const k = Math.floor(R()*5), u = R(); ox = 40 + k*45 + u*40; oy = 128 + (k % 2 ? 1 : -1)*u*60; }
+      const L = 14 + R()*16 - (Math.abs(t - .5))*6, a = side*(1.0 + R()*.5) + (br ? 0 : 0); x.strokeStyle = `hsl(90,8%,${45 + R()*40}%)`; x.lineWidth = 1.3 + R(); x.beginPath(); x.moveTo(ox, oy); x.lineTo(ox + Math.cos(a)*L*.6, oy + Math.sin(a)*L); x.stroke(); }
+  } else if (kind === 'palm') {
+    x.strokeStyle = '#8a7a50'; x.lineWidth = 5; x.beginPath(); x.moveTo(0, 128); x.lineTo(256, 128); x.stroke();
+    for (let i = 0; i < 56; i++) { const t = i/56, px = 4 + t*248, L = (1 - Math.pow(Math.abs(t - .35)/.65, 2)*.75)*110 + 6, side = i % 2 ? 1 : -1;
+      x.save(); x.translate(px, 128); x.rotate(side*(1.05 + R()*.15)); const l = 50 + R()*30; x.fillStyle = `hsl(80,12%,${l}%)`; x.beginPath(); x.moveTo(0, -2); x.quadraticCurveTo(L*.5, -6, L, 0); x.quadraticCurveTo(L*.5, 6, 0, 2); x.fill(); x.restore(); }
+  } else if (kind === 'blossom') {
+    for (let i = 0; i < 40; i++) { const cx = 30 + R()*196, cy = 30 + R()*196, r = 9 + R()*7; for (let k = 0; k < 5; k++) { const a = k/5*6.283 + R(); x.fillStyle = `hsl(0,0%,${80 + R()*20}%)`; x.beginPath(); x.ellipse(cx + Math.cos(a)*r*.6, cy + Math.sin(a)*r*.6, r*.6, r*.4, a, 0, 6.283); x.fill(); } x.fillStyle = '#e8d070'; x.beginPath(); x.arc(cx, cy, 2.5, 0, 6.283); x.fill(); }
+    for (let i = 0; i < 18; i++) leaf(20 + R()*216, 20 + R()*216, 24 + R()*10, 8, R()*6.28, 40 + R()*20);
+  }
+  const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4;
+  return plantTex[kind] = tx;
+}
+function barkTex(birch) {
+  const k = birch ? 'barkB' : 'bark'; if (plantTex[k]) return plantTex[k];
+  const N = 128, cv = document.createElement('canvas'); cv.width = cv.height = N; const x = cv.getContext('2d'), R = rng(7 + (birch ? 1 : 0));
+  x.fillStyle = birch ? '#f2efe8' : '#8a8580'; x.fillRect(0, 0, N, N);
+  if (birch) { for (let i = 0; i < 26; i++) { x.fillStyle = `rgba(30,25,20,${.5 + R()*.4})`; const y = R()*N, w = 8 + R()*30; x.fillRect(R()*N, y, w, 1.5 + R()*3.5); } }
+  else for (let i = 0; i < 70; i++) { x.strokeStyle = `rgba(${R() < .5 ? '40,32,26' : '200,190,175'},${.25 + R()*.35})`; x.lineWidth = 1 + R()*3; const xx = R()*N; x.beginPath(); x.moveTo(xx, 0); x.bezierCurveTo(xx + R()*8 - 4, N*.3, xx + R()*8 - 4, N*.7, xx + R()*6 - 3, N); x.stroke(); }
+  const tx = new THREE.CanvasTexture(cv); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.colorSpace = THREE.SRGBColorSpace; return plantTex[k] = tx;
+}
+function foliageTex() {
+  if (plantTex.fol) return plantTex.fol;
+  const N = 256, cv = document.createElement('canvas'); cv.width = cv.height = N; const x = cv.getContext('2d'), R = rng(99);
+  x.fillStyle = '#3a3a36'; x.fillRect(0, 0, N, N);
+  for (let i = 0; i < 1400; i++) { const cx = R()*N, cy = R()*N, a = R()*6.28, L = 9 + R()*9, l = 45 + R()*50; for (const [ox, oy] of [[0, 0], [N, 0], [-N, 0], [0, N], [0, -N]]) { x.save(); x.translate(cx + ox, cy + oy); x.rotate(a); x.fillStyle = `hsl(80,8%,${l}%)`; x.beginPath(); x.ellipse(0, 0, L, L*.42, 0, 0, 6.283); x.fill(); x.restore(); } }
+  const tx = new THREE.CanvasTexture(cv); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.colorSpace = THREE.SRGBColorSpace; tx.repeat.set(2.2, 2.2); return plantTex.fol = tx;
+}
+const plantMatC = {};
+function leafMat(kind, c) {
+  const k = kind + c; if (plantMatC[k]) return plantMatC[k];
+  const map = leafCanvas(kind), mt = new THREE.MeshStandardMaterial({map, color:c, alphaTest:.42, side:THREE.DoubleSide, roughness:.75, metalness:0});
+  mt.userData.depth = new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking, map, alphaTest:.42, side:THREE.DoubleSide});
+  return plantMatC[k] = mt;
+}
+function barkMat(c, birch) { const k = 'b' + c + birch; return plantMatC[k] ||= new THREE.MeshStandardMaterial({map:barkTex(birch), color:birch ? '#ffffff' : c, roughness:.95}); }
+function folMat(c) { const k = 'f' + c; return plantMatC[k] ||= new THREE.MeshStandardMaterial({map:foliageTex(), color:c, roughness:.9}); }
+// sich verjüngender Schlauch entlang einer Kurve (Äste, Stämme)
+function taperTube(pts, r0, r1, radial = 7, seg) {
+  const curve = new THREE.CatmullRomCurve3(pts), n = seg || Math.max(3, Math.round(curve.getLength()*6)), fr = curve.computeFrenetFrames(n, false);
+  const pos = [], nor = [], uv = [], idx = [], p = new THREE.Vector3(), v = new THREE.Vector3();
+  for (let i = 0; i <= n; i++) { const t = i/n; curve.getPointAt(t, p); const r = r0 + (r1 - r0)*t;
+    for (let j = 0; j <= radial; j++) { const a = j/radial*Math.PI*2, cs = Math.cos(a), sn = Math.sin(a); v.set(0, 0, 0).addScaledVector(fr.normals[i], cs).addScaledVector(fr.binormals[i], sn).normalize();
+      pos.push(p.x + v.x*r, p.y + v.y*r, p.z + v.z*r); nor.push(v.x, v.y, v.z); uv.push(j/radial*2*Math.max(.2, r*8), t*curve.getLength()*1.5); } }
+  for (let i = 0; i < n; i++) for (let j = 0; j < radial; j++) { const a = i*(radial + 1) + j, b = a + radial + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); return g;
+}
+function mergeGeo(list) {
+  let nv = 0; const pos = [], nor = [], uv = [], idx = [];
+  for (const g of list) { const P = g.attributes.position, Nn = g.attributes.normal, U = g.attributes.uv;
+    for (let i = 0; i < P.count; i++) { pos.push(P.getX(i), P.getY(i), P.getZ(i)); nor.push(Nn.getX(i), Nn.getY(i), Nn.getZ(i)); uv.push(U ? U.getX(i) : 0, U ? U.getY(i) : 0); }
+    if (g.index) for (let i = 0; i < g.index.count; i++) idx.push(g.index.getX(i) + nv); else for (let i = 0; i < P.count; i++) idx.push(i + nv);
+    nv += P.count; g.dispose(); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); return g;
+}
+// Blattbüschel als Instanzen (ein Draw-Call pro Pflanze)
+function leafCards(cards, mat, R, geo) {
+  if (!cards.length) return null;
+  const im = new THREE.InstancedMesh(geo || new THREE.PlaneGeometry(1, 1), mat, cards.length), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sc = new THREE.Vector3(), col = new THREE.Color();
+  cards.forEach((c, i) => { e.set(c.rx ?? (R() - .5)*Math.PI, c.ry ?? R()*Math.PI*2, c.rz ?? (R() - .5)*Math.PI); q.setFromEuler(e); sc.set(c.s*(c.sx || 1), c.s*(c.sy || 1), 1); m4.compose(c.p, q, sc); im.setMatrixAt(i, m4);
+    const f = c.f ?? (.78 + R()*.38); col.setRGB(f*(.96 + R()*.08), f, f*(.9 + R()*.1)); im.setColorAt(i, col); });
+  im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
+  im.computeBoundingBox(); im.computeBoundingSphere(); im.castShadow = true; im.customDepthMaterial = mat.userData.depth;
+  return im;
+}
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+const PLANTS = {tree:1, conifer:1, palm:1, bush:1, hedge:1, grass:1};
+function plantFurn(g, it, w, d, h, m, m2, O_) {
+  const R = rng(hash(it.id || 'x') ^ hash(it.k)), woods = [], cards = [], extra = [];
+  const tr = clamp(Math.min(w, d)*.045, .04, .3);
+  const addBranch = (pts, r0, r1, radial) => woods.push(taperTube(pts, r0, r1, radial));
+  // Krone mit Ästen und Blattbüscheln füllen
+  const crown = (c, rx, ry, rz, n, cs, base, tips) => {
+    for (let i = 0; i < n; i++) { let u, v, wv, L; do { u = R()*2 - 1; v = R()*2 - 1; wv = R()*2 - 1; L = u*u + v*v + wv*wv; } while (L > 1 || L < .25);
+      const p = V3(c.x + u*rx, c.y + v*ry, c.z + wv*rz); if (p.y < base) continue; cards.push({p, s:cs*(.75 + R()*.5)}); }
+    for (const t of tips || []) for (let k = 0; k < 5; k++) cards.push({p:V3(t.x + (R() - .5)*cs, t.y + (R() - .5)*cs*.8, t.z + (R() - .5)*cs), s:cs*(.8 + R()*.4)});
+  };
+  switch (it.k) {
+    case 'tree': {
+      const cr = O_('crown') || 'round', birch = !!O_('birch');
+      if (cr === 'weeping') {
+        // ---- Trauerweide: kurzer kräftiger Stamm, bogige Hauptäste, lange hängende Zweige
+        const th = h*.34, top = V3((R() - .5)*.3, th, (R() - .5)*.3);
+        addBranch([V3(0, -.05, 0), V3(.05, th*.5, -.03), top], tr*1.35, tr*.95, 9);
+        const limbs = 6 + Math.floor(R()*3), hangPts = [];
+        for (let i = 0; i < limbs; i++) { const a = i/limbs*6.283 + R()*.4, rr = w*(.22 + R()*.12), up = h*(.72 + R()*.12);
+          const p1 = V3(top.x + Math.cos(a)*rr*.35, th + (up - th)*.55, top.z + Math.sin(a)*rr*.35), p2 = V3(top.x + Math.cos(a)*rr*.8, up, top.z + Math.sin(a)*rr*.8*d/w), p3 = V3(top.x + Math.cos(a)*rr*1.15, up - h*.06, top.z + Math.sin(a)*rr*1.15*d/w);
+          addBranch([top, p1, p2, p3], tr*.62, tr*.12, 6);
+          const curve = new THREE.CatmullRomCurve3([top, p1, p2, p3]); for (let k = 0; k < 9; k++) hangPts.push(curve.getPointAt(.35 + k/9*.65));
+          for (let k = 0; k < 2; k++) { const s0 = curve.getPointAt(.5 + R()*.3), a2 = a + (R() - .5)*1.6, l2 = w*(.12 + R()*.1); const q2 = V3(s0.x + Math.cos(a2)*l2, s0.y + h*.08, s0.z + Math.sin(a2)*l2*d/w); addBranch([s0, q2], tr*.18, tr*.05, 5); hangPts.push(q2); }
+        }
+        const RW = w*.46;
+        for (let i = 0; i < 70; i++) { const a = R()*6.283, rr = Math.pow(R(), .6)*RW; hangPts.push(V3(Math.cos(a)*rr, h*.97 - (rr/RW)**2*h*.36 - R()*.3, Math.sin(a)*rr*d/w)); }
+        const strands = [];
+        for (const s0 of hangPts) for (let k = 0; k < 2; k++) {
+          const rr0 = Math.hypot(s0.x, s0.z)/RW, out = V3(s0.x, 0, s0.z).normalize(), end = (1 - rr0)*h*.38 + .35 + R()*.9, L = Math.max(.5, s0.y - end), bow = .1 + rr0*.35 + R()*.15, x0 = s0.x + (R() - .5)*.3, z0 = s0.z + (R() - .5)*.3;
+          const pts = [V3(x0, s0.y, z0), V3(x0 + out.x*bow*.7, s0.y - L*.35, z0 + out.z*bow*.7), V3(x0 + out.x*bow, s0.y - L*.7, z0 + out.z*bow), V3(x0 + out.x*bow*.9, s0.y - L, z0 + out.z*bow*.9)];
+          strands.push(taperTube(pts, .008, .003, 3, 6));
+          const cv = new THREE.CatmullRomCurve3(pts), nC = Math.max(3, Math.round(L/.32));
+          for (let j = 0; j < nC; j++) { const t = (j + .5)/nC, pp = cv.getPointAt(t); cards.push({p:pp, s:.55 + R()*.25, sx:.5, rx:(R() - .5)*.3, ry:R()*Math.PI*2, rz:(R() - .5)*.3, f:(.7 + R()*.35)*(1.05 - t*.2)}); }
+        }
+        woods.push(mergeGeo(strands));
+        for (let i = 0; i < 160; i++) { const a = R()*6.283, rr = Math.sqrt(R())*RW; cards.push({p:V3(Math.cos(a)*rr, h*.99 - (rr/RW)**2*h*.36 + (R() - .5)*.3, Math.sin(a)*rr*d/w), s:.6 + R()*.3, sx:.6, rx:(R() - .5)*.6, rz:(R() - .5)*.6}); }
+        g.add(new THREE.Mesh(mergeGeo(woods), barkMat(m2.c, false)));
+        const lm = leafCards(cards, leafMat('willow', m.c), R, new THREE.PlaneGeometry(1, 1).translate(0, -.5, 0)); if (lm) g.add(lm);
+        g.children.forEach(c => c.castShadow = true);
+        return;
+      }
+      if (cr === 'pine') {
+        const th = h*.66; addBranch([V3(0, -.05, 0), V3((R() - .5)*.4, th*.5, (R() - .5)*.3), V3((R() - .5)*.5, th, (R() - .5)*.4), V3((R() - .5)*.3, h*.92, 0)], tr*.9, tr*.25, 8);
+        const tips = [];
+        for (let i = 0; i < 9; i++) { const y = th + (h - th)*(.05 + i/9*.85), a = R()*6.283, L = w*(.24 + R()*.22)*(1 - i/14); const s0 = V3(Math.cos(a)*.05, y, Math.sin(a)*.05), e = V3(Math.cos(a)*L, y + (R() - .3)*.5, Math.sin(a)*L*d/w); addBranch([s0, V3((s0.x + e.x)/2, y + .15, (s0.z + e.z)/2), e], tr*.32, tr*.06, 5); tips.push(e); }
+        for (const t of tips) for (let k = 0; k < 16; k++) cards.push({p:V3(t.x*(.55 + R()*.5) + (R() - .5)*w*.2, t.y + (R() - .5)*.6, t.z*(.55 + R()*.5) + (R() - .5)*d*.2), s:.9 + R()*.45, rx:-Math.PI/2 + (R() - .5)*.5, rz:(R() - .5)*.5});
+        g.add(new THREE.Mesh(mergeGeo(woods), barkMat('#a0684a', false)));
+        const lm = leafCards(cards, leafMat('needle', m.c), R); if (lm) g.add(lm); g.children.forEach(c => c.castShadow = true); return;
+      }
+      // ---- Laubbaum (rund / breit / schmal / Kugel / Birke)
+      const cw = cr === 'wide' ? 1.08 : cr === 'tall' ? .7 : 1, ball = cr === 'ball';
+      const th = ball ? h - Math.min(w, d) : h*(cr === 'tall' ? .32 : birch ? .45 : .38);
+      const rx = (ball ? Math.min(w, d) : w)/2*cw*.92, rz = (ball ? Math.min(w, d) : d)/2*cw*.92, ry = (h - th)/2*.95, c = V3((R() - .5)*.2, th + ry, (R() - .5)*.2);
+      const r0 = birch ? tr*.7 : tr, top = V3(c.x*.6, th + ry*(ball ? .2 : .55), c.z*.6);
+      addBranch([V3(0, -.05, 0), V3((R() - .5)*.15, th*.5, (R() - .5)*.15), V3(c.x*.5, th, c.z*.5), top], r0, r0*.45, 9);
+      const nB = ball ? 6 : birch ? 6 : 7, tips = [];
+      for (let i = 0; i < nB; i++) { const a = i/nB*6.283 + R()*.5, s0 = V3(c.x*.45, th*(.92 + R()*.12) + ry*R()*.3, c.z*.45);
+        const e = V3(c.x + Math.cos(a)*rx*(.55 + R()*.25), c.y + (R()*.9 - .2)*ry, c.z + Math.sin(a)*rz*(.55 + R()*.25)), mid = V3((s0.x + e.x)/2 + (R() - .5)*.2, (s0.y + e.y)/2 + ry*.2, (s0.z + e.z)/2 + (R() - .5)*.2);
+        addBranch([s0, mid, e], r0*.48, r0*.1, 6); tips.push(e);
+        for (let k = 0; k < 2; k++) { const cvv = new THREE.CatmullRomCurve3([s0, mid, e]), b0 = cvv.getPointAt(.45 + R()*.3), a2 = a + (R() - .5)*1.5, e2 = V3(b0.x + Math.cos(a2)*rx*.35, b0.y + ry*(R()*.5), b0.z + Math.sin(a2)*rz*.35); addBranch([b0, e2], r0*.2, r0*.05, 5); tips.push(e2); } }
+      const cs = clamp(Math.min(rx, ry)*.55, .45, 1.15)*(birch ? .75 : 1), nCards = Math.round(clamp(rx*ry*rz*(birch ? 48 : 46), birch ? 160 : 110, 560));
+      crown(c, rx, ry, rz, nCards, cs, th + ry*.15, tips);
+      g.add(new THREE.Mesh(mergeGeo(woods), barkMat(m2.c, birch)));
+      const lm = leafCards(cards, leafMat(birch ? 'small' : 'broad', m.c), R); if (lm) g.add(lm);
+      if (O_('fruit')) { const fm = M({t:'plain', c:'#c8352e'}), fm2 = M({t:'plain', c:'#e0a12a'}); for (let i = 0; i < 22; i++) { const a = R()*6.28, v = R()*1.4 - .6, k = Math.sqrt(Math.max(0, 1 - v*v)); const f = new THREE.Mesh(new THREE.SphereGeometry(.045, 10, 8), i % 3 ? fm : fm2); f.position.set(c.x + Math.cos(a)*rx*k*.92, c.y + v*ry*.92, c.z + Math.sin(a)*rz*k*.92); g.add(f); } }
+      g.children.forEach(c => c.castShadow = true); return;
+    }
+    case 'conifer': {
+      const cyp = (+O_('tiers') || 3) === 1, th = h*(cyp ? .06 : .1), R0 = Math.min(w, d)/2;
+      addBranch([V3(0, -.05, 0), V3(0, h*.5, 0), V3(0, h*.98, 0)], clamp(R0*.1, .04, .2), .02, 7);
+      const levels = Math.max(6, Math.round((h - th)/(cyp ? .22 : .32)));
+      for (let l = 0; l < levels; l++) { const t = l/(levels - 1), y = th + (h - th)*t, prof = cyp ? Math.sin(Math.min(1, t*1.15 + .08)*Math.PI)*.9 + .1 : Math.pow(1 - t, .95)*.95 + .05;
+        const r = R0*prof*(cyp ? 1.05 : 1.12), nb = cyp ? 6 : 8;
+        for (let b = 0; b < nb; b++) { const a = b/nb*6.283 + l*.9 + R()*.3, droop = cyp ? .25 : .35 + t*.1;
+          const e = V3(Math.cos(a)*r, y - r*droop, Math.sin(a)*r*d/w); if (!cyp && r > .15) addBranch([V3(0, y, 0), V3(e.x*.5, y - r*droop*.2, e.z*.5), e], .025*prof + .006, .005, 4);
+          const nC = Math.max(1, Math.round(r/.28)); for (let k = 0; k < nC; k++) { const tt = (k + .6)/nC; cards.push({p:V3(e.x*tt, y - r*droop*tt*tt + (R() - .5)*.06, e.z*tt), s:(cyp ? .5 : .78) + R()*.22, sy:.7, rx:-Math.PI/2 + droop*.8 + (R() - .5)*.3, ry:-a + Math.PI/2 + (R() - .5)*.4, rz:(R() - .5)*.3, f:.7 + R()*.35}); } } }
+      g.add(new THREE.Mesh(mergeGeo(woods), barkMat(m2.c, false)));
+      const lm = leafCards(cards, leafMat('needle', m.c), R); if (lm) g.add(lm); g.children.forEach(c => c.castShadow = true); return;
+    }
+    case 'palm': {
+      const n = clamp(Math.round(+O_('fronds') || 9), 5, 16), th = h*.8, bend = O_('bend') !== false ? Math.min(w, d)*.18 : 0, segs = 10, tpts = [];
+      for (let i = 0; i <= segs; i++) { const t = i/segs; tpts.push(V3(bend*t*t, th*t, 0)); }
+      const trunk = taperTube(tpts, tr*1.1, tr*.7, 10, 24); const uv = trunk.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, uv.getY(i)*2.2);
+      const tm = barkMat(m2.c, false); g.add(new THREE.Mesh(trunk, tm));
+      for (let i = 0; i < Math.round(th/.22); i++) { const t = i/Math.round(th/.22), ring = new THREE.Mesh(new THREE.TorusGeometry(tr*(1.1 - t*.4) + .008, .012, 5, 12), M(shade(m2, .75))); ring.position.set(bend*t*t, th*t, 0); ring.rotation.x = Math.PI/2; g.add(ring); }
+      const top = tpts[segs], fr = [];
+      for (let i = 0; i < n; i++) { const a = i/n*6.283 + R()*.25, len = Math.min(w, d)*(.5 + R()*.12), wid = len*.42, droop = .5 + R()*.7, lift = .25 + R()*.35;
+        const pg = new THREE.PlaneGeometry(1, 1, 14, 2), P = pg.attributes.position;
+        for (let k = 0; k < P.count; k++) { const u = P.getX(k) + .5, v = P.getY(k); const xx = u*len, yy = lift*len*u - droop*len*u*u*.9, zz = v*wid*(1 - u*.55); P.setXYZ(k, xx, yy - Math.abs(v)*wid*.18, zz); }
+        pg.computeVertexNormals(); pg.rotateY(-a); pg.translate(top.x, top.y, top.z); fr.push(pg); }
+      const fm = leafMat('palm', m.c), fronds = new THREE.Mesh(mergeGeo(fr), fm); fronds.customDepthMaterial = fm.userData.depth; g.add(fronds);
+      if (O_('fruit') !== false) for (let i = 0; i < 6; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(.07, 10, 8), M({t:'plain', c:'#6b4a2a'})); f.position.set(top.x + (R() - .5)*.25, top.y - .15, top.z + (R() - .5)*.25); g.add(f); }
+      g.children.forEach(c => c.castShadow = true); return;
+    }
+    case 'bush': {
+      const shp = O_('shape') || 'natural';
+      if (shp === 'ball' || shp === 'cube') {
+        const fm = folMat(m.c), geo = shp === 'ball' ? new THREE.SphereGeometry(.5, 32, 20) : roundedBoxGeo(1, 1, 1, .12, 3);
+        const me = new THREE.Mesh(geo, fm); me.scale.set(w, h, d); me.position.y = h/2; me.castShadow = true; g.add(me);
+        for (let i = 0; i < Math.round((w*h + w*d + h*d)*55); i++) { let u = R()*2 - 1, v = R()*2 - 1, z = R()*2 - 1; const L = Math.hypot(u, v, z) || 1;
+          if (shp === 'ball') { u /= L; v /= L; z /= L; } else { const mx = Math.max(Math.abs(u), Math.abs(v), Math.abs(z)); u /= mx; v /= mx; z /= mx; }
+          cards.push({p:V3(u*w/2*1.01, h/2 + v*h/2*1.01, z*d/2*1.01), s:.12 + R()*.06}); }
+        const lm = leafCards(cards, leafMat('small', m.c), R); if (lm) g.add(lm); return;
+      }
+      const c = V3(0, h*.52, 0), rx = w/2*.9, ry = h/2*.92, rz = d/2*.9;
+      for (let i = 0; i < 6; i++) { const a = R()*6.283; addBranch([V3(0, 0, 0), V3(Math.cos(a)*rx*.3, h*.35, Math.sin(a)*rz*.3), V3(Math.cos(a)*rx*.6, h*.7, Math.sin(a)*rz*.6)], .025, .006, 4); }
+      g.add(new THREE.Mesh(mergeGeo(woods), barkMat('#5a4636', false)));
+      crown(c, rx, ry, rz, Math.round(clamp(w*h*d*170, 60, 320)), clamp(Math.min(rx, ry)*.6, .18, .5), .05);
+      const lm = leafCards(cards, leafMat('small', m.c), R); if (lm) g.add(lm);
+      if (O_('blossom')) { const big = O_('big'), bc = []; for (let i = 0; i < (big ? 26 : 40); i++) { let u, v, z, L; do { u = R()*2 - 1; v = R()*2 - 1; z = R()*2 - 1; L = u*u + v*v + z*z; } while (L > 1 || L < .55); bc.push({p:V3(u*rx*1.03, c.y + v*ry, z*rz*1.03), s:big ? .22 + R()*.08 : .12 + R()*.05}); }
+        const bm = leafCards(bc, leafMat('blossom', m2.c), R); if (bm) g.add(bm); }
+      g.children.forEach(o => o.castShadow = true); return;
+    }
+    case 'hedge': {
+      const rd = O_('round'), fm = folMat(m.c), geo = roundedBoxGeo(1, 1, 1, rd ? .35 : .08, 4);
+      const me = new THREE.Mesh(geo, fm); me.scale.set(w, h, d); me.position.y = h/2; me.castShadow = true; g.add(me);
+      const nC = Math.round((w*h*2 + w*d)*30);
+      for (let i = 0; i < nC; i++) { const side = R(); let p; if (side < .42) p = V3((R() - .5)*w, R()*h, d/2*1.01); else if (side < .84) p = V3((R() - .5)*w, R()*h, -d/2*1.01); else p = V3((R() - .5)*w, h*1.005, (R() - .5)*d); cards.push({p, s:.13 + R()*.07}); }
+      const lm = leafCards(cards, leafMat('small', m.c), R); if (lm) g.add(lm); return;
+    }
+    case 'grass': {
+      const st = O_('style') || 'grass';
+      if (st === 'bamboo') {
+        const n = clamp(Math.round(w*d*30), 6, 40), canes = [], col = shade(m, .95);
+        for (let i = 0; i < n; i++) { const x0 = (R() - .5)*w*.85, z0 = (R() - .5)*d*.85, hh = h*(.7 + R()*.3), lean = (R() - .5)*.25, r = .014 + R()*.012;
+          canes.push(taperTube([V3(x0, 0, z0), V3(x0 + lean*.3, hh*.5, z0), V3(x0 + lean, hh, z0 + lean*.3)], r, r*.6, 6, 8));
+          for (let k = 0; k < 6; k++) { const y = hh*(.35 + k*.11); cards.push({p:V3(x0 + lean*(y/hh), y, z0), s:.45 + R()*.2, sy:.8, f:.75 + R()*.35}); } }
+        const cm = new THREE.Mesh(mergeGeo(canes), M(col)); cm.castShadow = true; g.add(cm);
+        const lm = leafCards(cards, leafMat('willow', shade(m, 1.1).c), R, new THREE.PlaneGeometry(1, 1).translate(0, -.5, 0)); if (lm) g.add(lm); return;
+      }
+      const blades = [], n = st === 'reed' ? 110 : 160;
+      for (let i = 0; i < n; i++) { const a = R()*6.283, rr = Math.sqrt(R())*.35, hh = h*(st === 'reed' ? .7 + R()*.3 : .45 + R()*.5), tilt = st === 'reed' ? R()*.15 : .25 + rr*1.6, wid = st === 'reed' ? .012 : .022;
+        const x0 = Math.cos(a)*w*rr*.5, z0 = Math.sin(a)*d*rr*.5, segs = 6, pts = [];
+        const pg = new THREE.PlaneGeometry(1, 1, 1, segs), P = pg.attributes.position;
+        for (let k = 0; k < P.count; k++) { const v = P.getY(k) + .5, u = P.getX(k); const bendD = tilt*hh*v*v; P.setXYZ(k, x0 + Math.cos(a)*bendD + u*wid*(1 - v*.85)*-Math.sin(a), hh*v*(1 - tilt*v*.25), z0 + Math.sin(a)*bendD + u*wid*(1 - v*.85)*Math.cos(a)); }
+        pg.computeVertexNormals(); blades.push(pg); }
+      const bm = new THREE.MeshStandardMaterial({color:m.c, roughness:.85, side:THREE.DoubleSide}), bl = new THREE.Mesh(mergeGeo(blades), bm); bl.castShadow = true; g.add(bl);
+      if (O_('plumes') || st === 'reed') { const pl = []; for (let i = 0; i < (st === 'reed' ? 14 : 11); i++) { const a = R()*6.28, rr = R()*.3, x0 = Math.cos(a)*w*rr, z0 = Math.sin(a)*d*rr, y0 = h*(.75 + R()*.2);
+          const mesh = new THREE.Mesh(new THREE.CapsuleGeometry(st === 'reed' ? .02 : .05, st === 'reed' ? .14 : h*.18, 4, 8), M(st === 'reed' ? {t:'plain', c:'#6b4a2a'} : m2)); mesh.position.set(x0, y0, z0); mesh.rotation.set(Math.sin(a)*.25, 0, -Math.cos(a)*.25); mesh.castShadow = true; g.add(mesh);
+          if (st !== 'reed') g.add(new THREE.Mesh(new THREE.CylinderGeometry(.006, .006, y0, 4).translate(x0*.5, y0/2, z0*.5), M({t:'plain', c:'#b8b06a'}))); } }
+      return;
+    }
+  }
+}
 function gardenFurn(g, it, w, d, h, m, m2, O_) {
+  if (PLANTS[it.k]) return plantFurn(g, it, w, d, h, m, m2, O_);
   const R = rng(hash(it.id || 'x')), sph = (rx, ry, rz, mm, x, y, z) => { const me = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 12), M(mm)); me.scale.set(rx, ry, rz); me.position.set(x, y, z); return me; };
   const leaf2 = shade(m, .82), leaf3 = shade(m, 1.12);
   switch (it.k) {
@@ -4346,7 +4632,11 @@ function openExt(tab) {
   } else if (extTab === 'garden') {
     const gi = CAT.map((c, i) => [c, i]).filter(([c]) => c.g === 'Garten');
     body = `${extChk('garden.on', 'Grundstück mit Garten anzeigen')}
-      ${X.garden.on ? `${extNum('garden.margin', 'Gartenbreite rund ums Haus (cm)', 0, 5000, 50)}
+      ${X.garden.on ? `<div class="sub">Grundstück</div>${extSeg('garden.shape', {auto:'Automatisch ums Haus', custom:'Eigene Maße & Form'})}
+        ${X.garden.shape === 'custom' ? (() => { const B = plotBounds(), PP = plotPoly(); return `<div class="g2" style="margin-top:8px"><label>Breite (m)<input type="number" step="0.5" min="3" data-plotdim="w" value="${B ? (B.w/100).toFixed(1) : ''}"></label><label>Tiefe (m)<input type="number" step="0.5" min="3" data-plotdim="h" value="${B ? (B.h/100).toFixed(1) : ''}"></label></div>
+          <p class="hint" style="margin:2px 0 6px">${PP ? PP.length + ' Ecken · ' + (Math.abs(area2(PP))/2/10000).toFixed(0) + ' m² Fläche' : ''}</p>
+          <div class="segw">${Object.entries({rect:'▭ Rechteck', L:'⌐ L-Form', trap:'⏢ Trapez', cut:'⬠ Ecke abgeschrägt', long:'▯ Lang & schmal'}).map(([k, l]) => `<button data-act="plotPreset" data-v="${k}">${l}</button>`).join('')}</div>
+          <div class="actions"><button class="pri" data-act="plotEdit">✏️ Ecken im Plan bearbeiten</button></div>`; })() : extNum('garden.margin', 'Gartenbreite rund ums Haus (cm)', 0, 5000, 50)}
         ${extMat('garden.ground', 'Boden', ['grass', 'gravel', 'paving', 'concrete', 'plain'])}
         <div class="sub">Grundstücksgrenze</div>${extSeg('garden.fence', {none:'Offen', wood:'Holzzaun', metal:'Metallzaun', hedge:'Hecke'})}
         ${X.garden.fence === 'wood' || X.garden.fence === 'metal' ? `<label>Zaunfarbe<input type="color" data-ext="garden.fenceC" value="${X.garden.fenceC}"></label>` : ''}` : ''}
@@ -4365,6 +4655,7 @@ function extAct(b) {
   const path = b.dataset.path;
   if (b.dataset.act === 'extSw') { setP(path, {...getP(path), c:b.dataset.c}); return extChanged(true); }
   if (path === '__winframe') { for (const r of S.rooms) for (const o of r.open) if (o.kind === 'window') o.mat = {...(o.mat || {t:'plain'}), t:'plain', c:b.dataset.v}; toast('Rahmenfarbe für alle Fenster gesetzt'); return extChanged(false); }
+  if (path === 'garden.shape' && b.dataset.v === 'custom' && !(S.ext.garden.pts?.length >= 3)) S.ext.garden.pts = plotPoly()?.map(q => ({x:snap(q.x), y:snap(q.y)})) || plotPreset('rect');
   if (path === 'roof.type') { const m = S.ext.roof.mat, flatT = ['gravel', 'grass', 'concrete', 'metal', 'plain'], pitT = ['roof', 'slate', 'metal', 'grass', 'plain'];
     if (b.dataset.v === 'flat' && !flatT.includes(m.t)) S.ext.roof.mat = {t:'gravel', c:PRESETS.gravel[1]};
     else if (b.dataset.v !== 'flat' && b.dataset.v !== 'none' && !pitT.includes(m.t)) S.ext.roof.mat = {t:'roof', c:PRESETS.roof[0]}; }
@@ -4375,6 +4666,8 @@ document.addEventListener('input', e => {
   if (modalKind !== 'ext') return;
   const el = e.target;
   if (el.dataset.extdoor) { const d = findOpen(S.ext.door.id); if (!d) return; const k = el.dataset.extdoor; if (k === 'style') d.o.style = el.value; else { const v = parseFloat(el.value); if (!(v > 30)) return; d.o[k] = v; } return extChanged(false); }
+  if (el.dataset.plotdim) { const v = parseFloat(el.value)*100; if (!(v >= 300)) return; const G = S.ext.garden, B = plotBounds(); if (!B || !G.pts) return; const k = el.dataset.plotdim, f = v/(k === 'w' ? B.w : B.h), c = k === 'w' ? B.x + B.w/2 : B.y + B.h/2;
+    G.pts = G.pts.map(q => k === 'w' ? {x:snap(c + (q.x - c)*f), y:q.y} : {x:q.x, y:snap(c + (q.y - c)*f)}); return extChanged(false); }
   if (el.dataset.extroom) { const r = find('room', el.dataset.extroom); if (!r) return; r.roof ||= {}; if (el.value) r.roof[el.dataset.f] = el.value; else delete r.roof[el.dataset.f]; if (!Object.keys(r.roof).length) delete r.roof; return extChanged(false); }
   if (!el.dataset.ext) return;
   const path = el.dataset.ext;
