@@ -202,6 +202,22 @@ label{font-size:12px;font-weight:500}
 .whint,.c3hint{background:#1d2421b3;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 #toast{background:#1d2421e6;backdrop-filter:blur(8px);border-radius:14px;padding:10px 16px;box-shadow:0 6px 20px #0003}
 .magic{border-radius:var(--r)}
+#projBtn{display:flex;flex-direction:column;align-items:flex-start;background:transparent;border:0;padding:2px 6px;border-radius:10px;min-width:0;max-width:150px;line-height:1.15}
+#projBtn small{font-size:10.5px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+#projBtn span{font-size:15.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#projBtn span::after{content:" ▾";font-size:11px;color:var(--mut)}
+#projBtn:active{background:var(--soft)}
+header h1{min-width:0;flex:1}
+.plist{display:flex;flex-direction:column;gap:10px}
+.pcard{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;text-align:left;width:100%}
+.pcard.cur{border-color:var(--acc);box-shadow:0 0 0 2px #2a746133}
+.pcard svg{flex:0 0 74px;height:58px;background:radial-gradient(circle at 50% 40%,#fbfaf7,#ece8e0);border-radius:11px}
+.pcard .pi{flex:1;min-width:0}
+.pcard .pi b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcard .pi small{color:var(--mut);font-size:12px}
+.pcard .pa{display:flex;gap:4px}
+.pcard .pa span{background:var(--soft);border-radius:10px;padding:6px 8px;font-size:14px}
+.badge{display:inline-block;background:#2a74611a;color:var(--acc);font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle}
 /* Katalog */
 .qwrap{position:relative;margin:2px 0 10px}
 .qwrap svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:#8a908c;fill:none;stroke-width:2}
@@ -244,7 +260,7 @@ details.own summary{padding:10px 0;font-weight:600;cursor:pointer;color:#4c5450}
 <body>
 <div id="app">
   <header>
-    <h1><i><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></i>Raumplaner</h1>
+    <h1><i><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></i><button id="projBtn" data-act="projects"><small>Projekt</small><span id="projName">Raumplaner</span></button></h1>
     <div class="undo"><button id="undoB" data-act="undo" disabled aria-label="Rückgängig">↶</button><button id="redoB" data-act="redo" disabled aria-label="Wiederholen">↷</button></div>
     <div class="seg" id="tabs"><button data-m="2d" class="on">2D</button><button data-m="3d">3D</button><button data-m="walk">Laufen</button></div>
   </header>
@@ -618,6 +634,14 @@ function placeRoomPts(r, P) {
   for (const {q, mx, my, objs} of moves) if (mx || my) { q.pts.forEach(p => { p.x += mx; p.y += my; }); syncBox(q); objs.forEach(o => { o.x += mx; o.y += my; }); }
   r.pts = P; syncBox(r);
 }
+function moveOpenTo(o, from, to) {
+  const e0 = edge(from, o.edge), m = (+o.offset || 0) + o.width/2, P = {x:e0.A.x + e0.dx*m, y:e0.A.y + e0.dy*m};
+  let best = null;
+  for (let i = 0; i < to.pts.length; i++) { const ed = edge(to, i), t = clamp((P.x - ed.A.x)*ed.dx + (P.y - ed.A.y)*ed.dy, 0, ed.L), d = Math.hypot(ed.A.x + ed.dx*t - P.x, ed.A.y + ed.dy*t - P.y); if (!best || d < best.d) best = {d, i, t, L:ed.L}; }
+  from.open = from.open.filter(q => q !== o); to.open.push(o);
+  o.edge = best.i; o.width = Math.min(o.width, Math.max(40, best.L - 20)); o.offset = clamp(snap(best.t - o.width/2), 0, Math.max(0, best.L - o.width));
+  changed(true); toast(`Verschoben nach ${to.name} · Wand ${o.edge + 1}`);
+}
 function newOpen(kind, r, e) {
   const base = {door:{width:85, height:210, sill:0, style:'glatt'}, open:{width:100, height:215, sill:0, style:'zarge'}, window:{width:120, height:140, sill:90, style:'zweifluegel'}}[kind];
   const n = r.pts.length;
@@ -665,14 +689,28 @@ function migrate(s) {
   if (s.bg && s.bg.src) { const id = uid(); DB.put(id, dataURLtoBlob(s.bg.src)); s.bg.mid = id; delete s.bg.src; }
   return s;
 }
-function load() {
-  try { const s = localStorage.getItem(KEY); if (s) return migrate(JSON.parse(s)); const o = localStorage.getItem('raumplaner-v1'); if (o) return migrate(JSON.parse(o)); } catch (e) {}
-  return defaults();
+/* ---- Projekte: jedes Projekt hat einen eigenen Speicherplatz ---- */
+const PKEY = 'raumplaner-projects', CKEY = 'raumplaner-cur';
+const projKey = id => id === 'main' ? KEY : 'raumplaner-p-' + id;
+let projects = [], curProj = 'main';
+try { projects = JSON.parse(localStorage.getItem(PKEY) || '[]'); curProj = localStorage.getItem(CKEY) || 'main'; } catch (e) {}
+if (!projects.length) projects = [{id:'main', name:'Mein Zuhause', upd:Date.now()}];
+if (!projects.some(p => p.id === curProj)) curProj = projects[0].id;
+function saveProjects() { try { localStorage.setItem(PKEY, JSON.stringify(projects)); localStorage.setItem(CKEY, curProj); } catch (e) {} }
+const curP = () => projects.find(p => p.id === curProj);
+function readProj(id) {
+  try { const s = localStorage.getItem(projKey(id)); if (s) return migrate(JSON.parse(s)); if (id === 'main') { const o = localStorage.getItem('raumplaner-v1'); if (o) return migrate(JSON.parse(o)); } } catch (e) {}
+  return null;
 }
+function load() { return readProj(curProj) || defaults(); }
+function emptyState() { const d = defaults(); d.rooms = []; d.items = []; return d; }
 let saveT;
 // Jede gespeicherte Änderung wird ein Rückgängig-Schritt (Gesten/Tippen werden über die Verzögerung zusammengefasst)
 const undoStack = [], redoStack = []; let lastSnap = null;
-function persist(cur) { try { localStorage.setItem(KEY, cur); } catch (e) { toast('Speichern fehlgeschlagen'); } }
+function persist(cur) {
+  try { localStorage.setItem(projKey(curProj), cur); } catch (e) { toast('Speichern fehlgeschlagen – Speicher voll?'); }
+  const p = curP(); if (p) { p.upd = Date.now(); saveProjects(); }
+}
 function save() {
   clearTimeout(saveT);
   saveT = setTimeout(() => {
@@ -1169,14 +1207,17 @@ svg.addEventListener('pointermove', e => {
     return;
   }
   if (drag.open) {
-    const r = drag.room, o = drag.open; let best = null;
-    for (let i = 0; i < r.pts.length; i++) {
+    const o = drag.open; let best = null;
+    for (const r of R()) for (let i = 0; i < r.pts.length; i++) {
       const ed = edge(r, i), t = clamp((p.x - ed.A.x)*ed.dx + (p.y - ed.A.y)*ed.dy, 0, ed.L);
-      const d = Math.hypot(ed.A.x + ed.dx*t - p.x, ed.A.y + ed.dy*t - p.y);
-      if (!best || d < best.d) best = {d, i, t, L:ed.L};
+      // Abstand zur Wandmitte (innen), eigener Raum leicht bevorzugt
+      const d = Math.hypot(ed.A.x + ed.dx*t + ed.nx*WALL/2 - p.x, ed.A.y + ed.dy*t + ed.ny*WALL/2 - p.y) - (r === drag.room ? 3 : 0);
+      if (!best || d < best.d) best = {d, r, i, t, L:ed.L};
     }
+    if (!best) return;
+    if (best.r !== drag.room) { drag.room.open = drag.room.open.filter(q => q !== o); best.r.open.push(o); drag.room = best.r; navigator.vibrate?.(8); }
     const u = clamp(snap(best.t - o.width/2), 0, Math.max(0, best.L - o.width));
-    if (u !== o.offset || best.i !== o.edge) { o.offset = u; o.edge = best.i; drag.moved = true; renderPlan(); }
+    if (u !== o.offset || best.i !== o.edge || drag.moved !== true) { o.offset = u; o.edge = best.i; drag.moved = true; renderPlan(); }
     return;
   }
   if (drag.media) { drag.o.x = Math.round(p.x - drag.dx); drag.o.y = Math.round(p.y - drag.dy); drag.moved = true; renderPlan(); return; }
@@ -1270,7 +1311,8 @@ function renderProps() {
     const shapes = isW ? SHAPES : {rect:SHAPES.rect, arch:SHAPES.arch};
     const edges = Object.fromEntries(r.pts.map((_, i) => [String(i), edgeName(r, i)]));
     P.innerHTML = `<div class="bar"><button data-act="selRoom" data-id="${r.id}">← ${esc(r.name)}</button></div>
-      <div class="g2"><label>Art<select data-k="kind">${opts(KINDS_OPEN, o.kind)}</select></label><label>Wand<select data-k="edge">${opts(edges, String(o.edge))}</select></label></div>
+      <div class="g2"><label>Raum<select id="oRoom">${R().map(x => `<option value="${x.id}" ${x === r ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label><label>Wand<select data-k="edge">${opts(edges, String(o.edge))}</select></label></div>
+      <div class="g2"><label>Art<select data-k="kind">${opts(KINDS_OPEN, o.kind)}</select></label><span></span></div>
       <div class="g2"><label>Form<select data-k="shape">${opts(shapes, o.shape)}</select></label><label>Stil<select data-k="style">${opts(STYLES[o.kind], o.style)}</select></label></div>
       <div class="${isW ? 'g4' : 'g3'}">${num('offset', 'Abstand', o.offset)}${num('width', 'Breite', o.width)}${num('height', 'Höhe', o.height)}${isW ? num('sill', 'Brüstung', o.sill) : ''}</div>
       <p class="hint">Alle Maße in cm. Abstand = ab Ecke ${o.edge + 1} entlang der Wand.${isW ? ' Brüstung = Höhe der Unterkante über dem Boden.' : ''}</p>
@@ -1329,6 +1371,7 @@ $('#props').addEventListener('input', e => {
 });
 $('#props').addEventListener('change', e => {
   if (e.target.id === 'rang') { rangBase = null; return; }
+  if (e.target.id === 'oRoom') { const o = sel?.t === 'open' && find('open', sel.id), from = o && roomOfOpen(o.id), to = find('room', e.target.value); if (o && from && to && from !== to) moveOpenTo(o, from, to); return; }
   if (e.target.id === 'iOut') { const o = sel && sel.t === 'item' && find('item', sel.id); if (o) { if (e.target.checked) o.out = true; else { delete o.out; fitInRoom(o, roomAt(o.x, o.y), false); } changed(); } return; }
   const el = e.target; if (el.dataset.wall == null) return;
   const r = sel && sel.t === 'room' && find('room', sel.id); if (!r) return;
@@ -1352,9 +1395,12 @@ document.addEventListener('click', e => {
     }
     case 'catalog': openCatalog(); break;
     case 'catSel': { const y = 0; catSel = b.dataset.k; const q = $('#q')?.value || ''; openCatalog(); if (q) { $('#q').value = q; $('#q').dispatchEvent(new Event('input')); } break; }
-    case 'parts': openParts(); break;
+    case 'projects': openProjects(); break;
+    case 'projNew': case 'projCreate': case 'projOpen': case 'projDup': case 'projDel': projAct(act, b); break;
+    case 'parts': pTarget = {room:null, edge:null}; openParts(); break;
     case 'pWall': pTarget.edge = +b.dataset.e; openParts(); break;
     case 'addPart': addPart(b.dataset.kind, +b.dataset.i); break;
+    case 'addStair': { const c = CAT[+b.dataset.i], r = partsRoom(); closeModal(); addItem({...c, mat:{...c.m}}, r); if (r) toast(`${c.n} in ${r.name} gestellt`); break; }
     case 'addCat': { const c = CAT[+b.dataset.i]; addItem({...c, mat:{...c.m}}); closeModal(); break; }
     case 'addCustom': { const g = id => $('#' + id).value; addItem({n:g('cn') || 'Möbel', w:+g('cw') || 60, d:+g('cd') || 60, h:+g('ch') || 80, mat:{t:g('cmt'), c:g('cc')}, k:g('ck'), link:g('cl')}); closeModal(); break; }
     case 'swatch': { if (!o) break; o[b.dataset.path].c = b.dataset.c; changed(true); break; }
@@ -1443,7 +1489,7 @@ document.addEventListener('click', e => {
     case 'reset': if (b.dataset.sure) { S = defaults(); sel = null; bgURL = ''; resetHistory(); persist(lastSnap); gcMedia(); closeModal(); fit(); changed(true); } else { b.dataset.sure = 1; b.textContent = 'Wirklich alles löschen?'; } break;
   }
 });
-function addItem(c) {
+function addItem(c, target) {
   const g0 = floorsSorted()[0]?.id;
   if (GARDEN[c.k] && g0 && S.cur !== g0) switchFloor(g0);
   const it = {id:uid(), lvl:S.cur, n:c.n, w:c.w, d:c.d, h:c.h, mat:c.mat, k:c.k || 'box', link:c.link || '', rot:0, e:c.e || 0, x:0, y:0};
@@ -1455,7 +1501,8 @@ function addItem(c) {
     else { let a = 1e9, b = -1e9; for (const q of R()) for (const p of q.pts) { a = Math.min(a, p.x); b = Math.max(b, p.y); } const n = S.items.filter(x => x.out && x.lvl === S.cur).length; it.x = snap(a + 120 + (n % 4)*260); it.y = snap(b + 180 + Math.floor(n/4)*260); }
     S.items.push(it); sel = {t:'item', id:it.id}; changed(true); toast(`${it.n} im Garten platziert – im Plan verschieben`); return;
   }
-  const r = (sel && sel.t === 'room' && find('room', sel.id)) || roomAt(V.cx, V.cy) || R()[0];
+  const selO = sel && find(sel.t, sel.id);
+  const r = target || (sel?.t === 'room' && selO) || (sel?.t === 'open' && roomOfOpen(sel.id)) || (sel?.t === 'item' && selO && roomAt(selO.x, selO.y)) || roomAt(V.cx, V.cy) || R()[0];
   if (r) { const lp = labelPoint(r); it.x = snap(lp.x); it.y = snap(lp.y); fitInRoom(it, r, false); } else { it.x = snap(V.cx); it.y = snap(V.cy); }
   S.items.push(it); sel = {t:'item', id:it.id}; changed(true); toast(`${it.n} platziert`);
 }
@@ -1596,7 +1643,7 @@ let pTarget = {room:null, edge:null};
 function partsRoom() {
   const rs = R(); if (!rs.length) return null;
   let r = rs.find(x => x.id === pTarget.room);
-  if (!r && sel) { const o = find(sel.t, sel.id); if (sel.t === 'room') r = o; else if (sel.t === 'open') r = rs.find(x => x.open.some(q => q.id === sel.id)); else if (sel.t === 'item' && o) r = roomAt(o.x, o.y); }
+  if (!r && sel) { const o = find(sel.t, sel.id); if (sel.t === 'room') r = o; else if (sel.t === 'open') r = rs.find(x => x.open.some(q => q.id === sel.id)); else if (sel.t === 'item' && o) r = roomAt(o.x, o.y); if (r && !rs.includes(r)) r = null; }
   if (!r) r = roomAt(V.cx, V.cy) || rs[0];
   if (pTarget.room !== r.id) pTarget = {room:r.id, edge:null};
   return r;
@@ -1620,9 +1667,9 @@ function openParts() {
     ${sec('🪟 Fenster', 'window', PARTS_WIN)}
     ${sec('🚪 Türen', 'door', PARTS_DOOR)}
     ${sec('⬜ Durchgänge', 'open', PARTS_OPEN)}
-    <div class="ghead"><b>🪜 Treppen</b><small>${stairs.length}</small></div><div class="cards">${stairs.map(([c, i]) => card(c, 'addCat', `data-i="${i}"`)).join('')}</div>
+    <div class="ghead"><b>🪜 Treppen</b><small>${stairs.length}</small></div><div class="cards">${stairs.map(([c, i]) => card(c, 'addStair', `data-i="${i}"`)).join('')}</div>
     <p class="hint" style="margin-top:10px">Treppen verbinden Etagen – die Höhe passt sich automatisch an die Etage darüber an.</p>`, 'parts');
-  $('#mbody').querySelectorAll('.card[data-act="addCat"]').forEach(cd => { const im = cd.querySelector('img[data-th]'); if (im) im._it = catItemObj(CAT[+cd.dataset.i]); });
+  $('#mbody').querySelectorAll('.card[data-act="addStair"]').forEach(cd => { const im = cd.querySelector('img[data-th]'); if (im) im._it = catItemObj(CAT[+cd.dataset.i]); });
   thumbsLater($('#mbody'));
   $('#pRoom')?.addEventListener('change', e => { pTarget = {room:e.target.value, edge:null}; openParts(); });
   $('#pEdge')?.addEventListener('change', e => { pTarget.edge = e.target.value === '' ? null : +e.target.value; openParts(); });
@@ -1737,13 +1784,15 @@ $('#ovop').addEventListener('input', e => $('#ov').style.opacity = e.target.valu
 // Medien, die von nichts mehr benutzt werden, beim Start aufräumen (erst dann, damit Rückgängig sie noch findet)
 async function gcMedia() {
   const used = new Set([...S.media.map(m => m.id), S.bg?.mid].filter(Boolean));
+  for (const p of projects) { if (p.id === curProj) continue; try { const d = JSON.parse(localStorage.getItem(projKey(p.id)) || 'null'); if (d) { for (const m of d.media || []) used.add(m.id); if (d.bg?.mid) used.add(d.bg.mid); } } catch (e) { return; } }
+  for (const snap of [...undoStack, ...redoStack]) { try { const d = JSON.parse(snap); for (const m of d.media || []) used.add(m.id); if (d.bg?.mid) used.add(d.bg.mid); } catch (e) {} }
   for (const k of await DB.keys()) if (!used.has(k)) DB.del(k);
 }
 setTimeout(gcMedia, 4000);
 const blobTo64 = b => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(b); });
 async function exportBackup() {
   flushSave();
-  const ids = [...S.media.map(m => m.id), S.bg?.mid].filter(Boolean), parts = ['{"app":"raumplaner","v":2,"date":', JSON.stringify(new Date().toISOString()), ',"state":', JSON.stringify(S), ',"media":{'];
+  const ids = [...S.media.map(m => m.id), S.bg?.mid].filter(Boolean), parts = ['{"app":"raumplaner","v":2,"name":', JSON.stringify(curP()?.name || ''), ',"date":', JSON.stringify(new Date().toISOString()), ',"state":', JSON.stringify(S), ',"media":{'];
   let n = 0, miss = 0;
   for (const id of ids) {
     const b = await DB.get(id); if (!b) { miss++; continue; }
@@ -1752,7 +1801,7 @@ async function exportBackup() {
   }
   parts.push('}}');
   const blob = new Blob(parts, {type:'application/json'}), url = URL.createObjectURL(blob), a = document.createElement('a');
-  a.href = url; a.download = `raumplaner-backup-${new Date().toISOString().slice(0, 10)}.json`; document.body.appendChild(a); a.click(); a.remove();
+  a.href = url; a.download = `raumplaner-${(curP()?.name || 'backup').replace(/[^\wäöüÄÖÜß-]+/g, '_')}-${new Date().toISOString().slice(0, 10)}.json`; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
   const el = $('#bkst'); if (el) el.textContent = `Backup erstellt: ${S.rooms.length} Räume, ${S.items.length} Möbel, ${n} Fotos/Videos (${(blob.size/1048576).toFixed(1).replace('.', ',')} MB).${miss ? ` ${miss} Medien fehlten im Speicher.` : ''}${inFrame ? ' Hinweis: In der eingebetteten Ansicht sind Downloads gesperrt – nutze die Vercel-Adresse.' : ''}`;
 }
@@ -1763,11 +1812,9 @@ async function importBackup(file) {
     if (d.app !== 'raumplaner' || !d.state?.rooms) throw new Error('Keine Raumplaner-Backup-Datei');
     const ids = Object.keys(d.media || {}); let n = 0;
     for (const id of ids) { await DB.put(id, dataURLtoBlob(d.media[id])); n++; if (el) el.textContent = `Fotos/Videos werden wiederhergestellt … ${n}/${ids.length}`; }
-    flushSave();
-    for (const k of Object.keys(urls)) { URL.revokeObjectURL(urls[k]); delete urls[k]; }
-    S = migrate(d.state); sel = null; save();
-    bgURL = S.bg?.mid ? await mediaURL(S.bg.mid) : '';
-    closeModal(); fit(); changed(true); toast(`Backup geladen: ${S.rooms.length} Räume, ${n} Fotos/Videos – mit ↶ rückgängig machbar`);
+    const st = migrate(d.state), np = {id:uid(), name:d.name || `Backup vom ${new Date(d.date || Date.now()).toLocaleDateString('de-DE')}`, upd:Date.now()};
+    projects.push(np); switchProject(np.id, st);
+    toast(`Backup als neues Projekt „${np.name}“ geladen: ${S.rooms.length} Räume, ${n} Fotos/Videos`);
   } catch (e) { if (el) el.textContent = 'Laden fehlgeschlagen: ' + (e.message || e); }
 }
 function openData() {
@@ -1775,8 +1822,9 @@ function openData() {
   openModal('Mehr', `
     <button class="shopbanner" data-act="shopNew"><span>🛠</span><div><b>Möbel-Werkstatt</b><small>Möbel anpassen oder aus Bauteilen selbst bauen</small></div></button>
     <div class="sub">Daten sichern</div>
+    <button class="shopbanner" data-act="projects"><span>🗂️</span><div><b>Projekte</b><small>Mehrere Wohnungen/Häuser anlegen, benennen, wechseln</small></div></button>
     <p class="hint">Alles liegt nur in diesem Browser. Löschst du die Browserdaten oder wechselst das Handy, ist es weg – deshalb ab und zu ein Backup machen (z. B. in Google Drive speichern).</p>
-    <div class="sub">Komplettes Backup (mit Fotos & Videos)</div>
+    <div class="sub">Backup dieses Projekts (mit Fotos & Videos)</div>
     <div class="actions" style="margin-top:4px"><button class="pri" data-act="bkOut">⬇ Backup herunterladen</button><label class="btn">⬆ Backup laden<input type="file" class="vh" id="bkIn" accept=".json,application/json"></label></div>
     <p class="hint" id="bkst"></p>
     <div class="sub">Nur Pläne als Text (ohne Fotos)</div>
@@ -3580,6 +3628,63 @@ function shopAct(act, b) {
   if (act === 'shopPlace') { closeModal(); addItem({...it, m:it.mat, mat:{...it.mat}, m2:it.mat2, o:it.opts}); }
 }
 
+/* ================= Projekte ================= */
+function projUI() { const el = $('#projName'); if (el) el.textContent = curP()?.name || 'Projekt'; document.title = (curP()?.name || 'Raumplaner') + ' – Raumplaner'; }
+function projThumb(st) {
+  const rs = (st?.rooms || []).filter(r => r.lvl === (st.floors?.slice().sort((a, b) => a.elev - b.elev)[0]?.id));
+  if (!rs.length) return `<svg viewBox="0 0 74 58"><text x="37" y="33" text-anchor="middle" font-size="20" fill="#c9c3b8">＋</text></svg>`;
+  let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const r of rs) for (const q of r.pts) { a = Math.min(a, q.x); b = Math.min(b, q.y); c = Math.max(c, q.x); d = Math.max(d, q.y); }
+  const sc = Math.min(62/(c - a || 1), 46/(d - b || 1)), ox = 6 + (62 - (c - a)*sc)/2, oy = 6 + (46 - (d - b)*sc)/2;
+  return `<svg viewBox="0 0 74 58">${rs.map(r => `<polygon points="${r.pts.map(q => (ox + (q.x - a)*sc).toFixed(1) + ',' + (oy + (q.y - b)*sc).toFixed(1)).join(' ')}" fill="${fillFor(r.floor)}" stroke="#3b3f45" stroke-width="1.6" stroke-linejoin="round"/>`).join('')}</svg>`;
+}
+const ago = t => { const m = Math.round((Date.now() - t)/60000); return m < 1 ? 'gerade eben' : m < 60 ? `vor ${m} Min.` : m < 1440 ? `vor ${Math.round(m/60)} Std.` : new Date(t).toLocaleDateString('de-DE'); };
+function openProjects(newForm) {
+  flushSave();
+  const L = [...projects].sort((x, y) => (y.id === curProj) - (x.id === curProj) || y.upd - x.upd);
+  openModal('Projekte', `
+    <label>Name dieses Projekts<input id="pName" value="${esc(curP()?.name || '')}" maxlength="60" placeholder="z. B. Wohnung Berlin"></label>
+    ${newForm ? `<div class="target" style="flex-direction:column;align-items:stretch;margin-top:14px">
+        <label>Neues Projekt – Name<input id="pNew" placeholder="z. B. Haus am See" maxlength="60"></label>
+        <div class="segw"><button data-act="projCreate" data-k="empty" class="pri">Leer starten</button><button data-act="projCreate" data-k="demo">Mit Beispielräumen</button><button data-act="projects">Abbrechen</button></div></div>`
+      : `<button class="shopbanner" data-act="projNew" style="margin-top:14px"><span>➕</span><div><b>Neues Projekt</b><small>Eigene Wohnung, Haus oder Idee – unabhängig gespeichert</small></div></button>`}
+    <div class="ghead"><b>Alle Projekte</b><small>${projects.length}</small></div>
+    <div class="plist">${L.map(p => { const st = p.id === curProj ? S : readProj(p.id); return `<div class="pcard ${p.id === curProj ? 'cur' : ''}" data-act="projOpen" data-id="${p.id}">${projThumb(st)}<div class="pi"><b>${esc(p.name)}${p.id === curProj ? '<span class="badge">offen</span>' : ''}</b><small>${(st?.rooms.length || 0) === 1 ? '1 Raum' : (st?.rooms.length || 0) + ' Räume'} · ${st?.items.length || 0} Möbel · ${ago(p.upd)}</small></div><div class="pa"><span data-act="projDup" data-id="${p.id}" title="Duplizieren">⧉</span><span data-act="projDel" data-id="${p.id}" title="Löschen">🗑</span></div></div>`; }).join('')}</div>
+    <p class="hint" style="margin-top:12px">Alle Projekte werden automatisch in diesem Browser gespeichert. Das Backup unter „Mehr“ sichert das gerade offene Projekt.</p>`, 'proj');
+  $('#pName').addEventListener('input', e => { const p = curP(); if (p) { p.name = e.target.value.trim() || 'Ohne Namen'; saveProjects(); projUI(); const t = $('.pcard.cur .pi b'); if (t) t.firstChild.textContent = p.name; } });
+  if (newForm) $('#pNew').focus();
+}
+function switchProject(id, st) {
+  flushSave();
+  curProj = id; saveProjects();
+  for (const k of Object.keys(urls)) { URL.revokeObjectURL(urls[k]); delete urls[k]; }
+  S = st || readProj(id) || defaults(); sel = null; selVtx = null; pTarget = {room:null, edge:null};
+  resetHistory(); persist(lastSnap); projUI();
+  bgURL = ''; if (S.bg?.mid) mediaURL(S.bg.mid).then(u => { bgURL = u; renderPlan(); });
+  closeModal(); fit(); lvlUI(); changed(true); if (mode === 'walk') setMode('3d');
+}
+function projAct(act, b) {
+  const id = b.dataset.id;
+  if (act === 'projNew') return openProjects(true);
+  if (act === 'projCreate') {
+    const name = $('#pNew')?.value.trim() || `Projekt ${projects.length + 1}`, np = {id:uid(), name, upd:Date.now()};
+    projects.push(np); switchProject(np.id, b.dataset.k === 'demo' ? defaults() : emptyState()); toast(`„${name}“ angelegt`); return;
+  }
+  if (act === 'projOpen') { if (id !== curProj) { switchProject(id); toast(`„${curP().name}“ geöffnet`); } else closeModal(); return; }
+  if (act === 'projDup') {
+    flushSave(); const src = projects.find(p => p.id === id), np = {id:uid(), name:(src?.name || 'Projekt') + ' (Kopie)', upd:Date.now()};
+    try { localStorage.setItem(projKey(np.id), localStorage.getItem(projKey(id)) || JSON.stringify(S)); } catch (e) { return toast('Speicher voll – Kopie nicht möglich'); }
+    projects.push(np); saveProjects(); openProjects(); toast('Kopie angelegt'); return;
+  }
+  if (act === 'projDel') {
+    if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Löschen?'; b.style.color = '#b3261e'; return; }
+    const p = projects.find(q => q.id === id); projects = projects.filter(q => q.id !== id);
+    try { localStorage.removeItem(projKey(id)); } catch (e) {}
+    if (!projects.length) { const np = {id:uid(), name:'Mein Zuhause', upd:Date.now()}; projects.push(np); switchProject(np.id, defaults()); }
+    else if (id === curProj) switchProject(projects.sort((x, y) => y.upd - x.upd)[0].id);
+    saveProjects(); if (modalKind !== 'proj') openProjects(); else openProjects(); toast(`„${p?.name}“ gelöscht`); return;
+  }
+}
+
 /* ================= Außenbereich ================= */
 const ROOFS = {none:'Kein', flat:'Flach', gable:'Satteldach', hip:'Walmdach', shed:'Pultdach'};
 const getP = path => path.split('.').reduce((o, k) => o?.[k], S.ext);
@@ -3859,6 +3964,7 @@ function setMode(m) {
 }
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); });
 addEventListener('resize', () => { if (mode === '2d') renderPlan(); else resize3D(); });
+projUI(); saveProjects();
 
 (async () => { if (S.bg?.mid) bgURL = await mediaURL(S.bg.mid); fit(); renderPlan(); renderProps(); })();
 requestAnimationFrame(() => { fit(); renderPlan(); renderProps(); });
