@@ -2,10 +2,14 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<meta name="theme-color" content="#fbf6ee">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Raumplaner</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/tinos@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/tinos@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/tinos@5/400-italic.css">
 <style>
-:root{--bg:#f6f4ef;--panel:#fff;--ink:#1f2328;--mut:#6b6f76;--acc:#2f6f5e;--line:#e3dfd6;--sel:#e0782f}
+:root{--bg:#f6f4ef;--panel:#fff;--ink:#1f2328;--mut:#6b6f76;--acc:#9b2f22;--line:#e3dfd6;--sel:#c4572a}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
@@ -20,7 +24,7 @@ header h1{font-size:16px;margin:0 auto 0 0;font-weight:700;letter-spacing:-.01em
 .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px #0002;font-weight:600}
 #stage{flex:1;position:relative;min-height:0;overflow:hidden}
 #plan,#three{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
-#plan text{user-select:none;-webkit-user-select:none;pointer-events:none}
+#plan text{font-family:var(--serif);user-select:none;-webkit-user-select:none;pointer-events:none}
 #sheet{background:var(--panel);border-top:1px solid var(--line);max-height:46vh;overflow:auto;padding-bottom:env(safe-area-inset-bottom)}
 #tools{display:flex;gap:6px;padding:8px 10px;position:sticky;top:0;background:var(--panel);z-index:2;border-bottom:1px solid var(--line)}
 #tools button{flex:1}
@@ -67,7 +71,7 @@ label.btn{display:inline-block;font:inherit;font-size:15px;border:1px solid var(
 .thumbs>div.off{opacity:.45}
 .magic{width:100%;margin:4px 0 2px;padding:12px;font-weight:600}
 .thumbs .ph{display:flex;align-items:center;justify-content:center;height:100%;font-size:12px;color:var(--mut);text-align:center;padding:4px}
-.drop.over{background:#2f6f5e14;border-color:var(--acc)}
+.drop.over{background:#9b2f2214;border-color:var(--acc)}
 .thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
 .thumbs>div{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#eee;cursor:pointer}
 .thumbs img,.thumbs video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
@@ -146,11 +150,12 @@ textarea{width:100%;height:150px;font:12px ui-monospace,monospace;border:1px sol
 #toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#222;color:#fff;padding:8px 14px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:20;max-width:90%;text-align:center}
 a{color:var(--acc)}
 /* ===== Design 2.0 ===== */
-:root{--bg:#f1efea;--panel:#fff;--ink:#1d2421;--mut:#737a76;--acc:#2a7461;--acc2:#1f5a4b;--soft:#f3f1ec;--line:#e6e2da;--sel:#e0782f;--r:14px;--sh:0 1px 2px #0000000d,0 4px 14px #0000000f}
-html,body{font:15px/1.45 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+:root{--bg:#efe6d8;--panel:#fbf6ee;--ink:#3a2a1e;--mut:#8b7560;--acc:#9b2f22;--acc2:#6e1f16;--soft:#f1e7d8;--line:#e3d4bf;--sel:#b8432f;--brown:#6b4a33;--r:14px;--sh:0 1px 2px #3a2a1e14,0 4px 14px #3a2a1e14;--serif:"Times New Roman",Tinos,"Liberation Serif",Times,"Noto Serif",Georgia,serif}
+html,body{font:16px/1.45 var(--serif);-webkit-tap-highlight-color:transparent;background:var(--bg);color:var(--ink)}
+button,input,select,textarea{font-family:var(--serif)}
 header{background:#fffc;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid #0000000a;padding:9px 12px;position:relative;z-index:5}
 header h1{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:800;letter-spacing:-.02em}
-header h1 i{width:28px;height:28px;border-radius:9px;background:linear-gradient(140deg,#38a184,#1f5a4b);display:inline-flex;align-items:center;justify-content:center;box-shadow:0 2px 6px #1f5a4b55}
+header h1 i{width:28px;height:28px;border-radius:9px;background:linear-gradient(140deg,#c0533c,#6e1f16);display:inline-flex;align-items:center;justify-content:center;box-shadow:0 2px 6px #6e1f1655}
 header h1 i svg{width:17px;height:17px;stroke:#fff}
 .undo button{background:transparent;border:0;color:var(--ink);padding:6px 8px;border-radius:10px}
 .undo button:not(:disabled):active{background:var(--soft)}
@@ -159,10 +164,10 @@ header h1 i svg{width:17px;height:17px;stroke:#fff}
 .seg button.on{box-shadow:0 1px 3px #0000001f,0 0 0 .5px #0000000d}
 button{border:1px solid transparent;background:var(--soft);border-radius:12px;transition:transform .08s,background .15s,box-shadow .15s}
 button:active{transform:scale(.97)}
-button.pri{background:linear-gradient(140deg,#33917a,var(--acc2));border:0;box-shadow:0 2px 8px #1f5a4b40;font-weight:600}
+button.pri{background:linear-gradient(140deg,#b8432f,var(--acc2));border:0;box-shadow:0 2px 8px #6e1f1640;font-weight:600}
 button.danger{background:#fbeceb;color:#b3261e}
 input,select{border:1px solid var(--line);border-radius:11px;padding:9px 10px;background:#fff;transition:border-color .15s,box-shadow .15s}
-input:focus,select:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px #2a746124}
+input:focus,select:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px #9b2f2224}
 input[type=color]{padding:3px;border-radius:11px}
 input[type=range]{accent-color:var(--acc)}
 input[type=checkbox]{accent-color:var(--acc);width:18px;height:18px}
@@ -176,7 +181,7 @@ label{font-size:12px;font-weight:500}
 #tools button .ic{width:40px;height:32px;border-radius:11px;display:flex;align-items:center;justify-content:center;transition:background .15s}
 #tools button:active .ic{background:var(--soft)}
 #tools button.main{color:var(--acc)}
-#tools button.main .ic{background:#2a74611a}
+#tools button.main .ic{background:#9b2f221a}
 #props{padding:12px 14px 16px}
 #props .name{font-size:17px;font-weight:700;border:0;background:var(--soft);padding:10px 12px}
 .oplist button{background:#fff;border:1px solid var(--line);padding:10px 12px}
@@ -192,7 +197,7 @@ label{font-size:12px;font-weight:500}
 .cat{gap:10px}
 .cat button{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px}
 .segw button{background:#fff;border:1px solid var(--line);border-radius:11px}
-.segw button.on{background:var(--acc);border-color:var(--acc);box-shadow:0 2px 6px #1f5a4b33}
+.segw button.on{background:var(--acc);border-color:var(--acc);box-shadow:0 2px 6px #6e1f1633}
 .chips button{background:#fff;border:1px solid var(--line);border-radius:20px;padding:7px 14px;font-size:13.5px}
 .chips button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
 .sw button{width:32px;height:32px;border:3px solid #fff;box-shadow:0 0 0 1px var(--line),0 1px 3px #0001}
@@ -210,14 +215,56 @@ label{font-size:12px;font-weight:500}
 header h1{min-width:0;flex:1}
 .plist{display:flex;flex-direction:column;gap:10px}
 .pcard{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;text-align:left;width:100%}
-.pcard.cur{border-color:var(--acc);box-shadow:0 0 0 2px #2a746133}
+.pcard.cur{border-color:var(--acc);box-shadow:0 0 0 2px #9b2f2233}
 .pcard svg{flex:0 0 74px;height:58px;background:radial-gradient(circle at 50% 40%,#fbfaf7,#ece8e0);border-radius:11px}
 .pcard .pi{flex:1;min-width:0}
 .pcard .pi b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pcard .pi small{color:var(--mut);font-size:12px}
 .pcard .pa{display:flex;gap:4px}
 .pcard .pa span{background:var(--soft);border-radius:10px;padding:6px 8px;font-size:14px}
-.badge{display:inline-block;background:#2a74611a;color:var(--acc);font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+.badge{display:inline-block;background:#9b2f221a;color:var(--acc);font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+/* ===== Beige-Braun-Rot ===== */
+header{background:#fbf6eee6;border-bottom:1px solid #3a2a1e14}
+header h1 i{background:linear-gradient(140deg,#b8432f,#6e1f16);box-shadow:0 2px 6px #6e1f1655}
+#projBtn span{font-weight:700;letter-spacing:0;font-size:17px}
+#projBtn small{font-family:var(--serif);font-style:italic;text-transform:none;letter-spacing:.02em;font-size:11.5px}
+.seg{background:#e6d9c6}
+.seg button{color:#7a6450;font-weight:700}
+.seg button.on{background:#fbf6ee;color:var(--ink)}
+button{background:var(--soft);color:var(--ink)}
+button.pri{background:linear-gradient(140deg,#b8432f,#7a2318);box-shadow:0 2px 8px #7a231840;color:#fff8f0}
+input,select{background:#fffdf9;border-color:var(--line);color:var(--ink)}
+input:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 3px #9b2f221f}
+.sub{color:var(--brown);font-style:italic;text-transform:none;letter-spacing:.02em;font-size:14px;font-weight:700}
+label{color:#8b7560;font-size:13px}
+.hint{color:#8b7560}
+#sheet{background:var(--panel);box-shadow:0 -6px 24px #3a2a1e1a}
+#tools{background:var(--panel)}
+#tools button{color:#6b4a33;font-size:12.5px;font-weight:700}
+#tools button.main{color:var(--acc)}
+#tools button.main .ic{background:#9b2f2214}
+#props .name{background:var(--soft);font-family:var(--serif);font-size:19px}
+.mbox{background:var(--panel)}
+.mbox::before{background:#d9c7ae}
+.mhead b{font-weight:700;letter-spacing:0;font-size:23px}
+.mhead button{background:var(--soft);color:#8b7560}
+.card,.cat button,.oplist button,.segw button,.chips button,.ccats button,.pcard{background:#fffdf9;border-color:var(--line)}
+.card .th{background:radial-gradient(circle at 50% 35%,#fffaf2,#eadcc8)}
+.card .tx b{font-weight:700;font-size:14.5px}
+.ccats button{color:#6b4a33}
+.ccats button.on{background:linear-gradient(140deg,#b8432f,#7a2318);box-shadow:0 3px 10px #7a231844}
+.ghead b{font-size:17px;font-style:italic}
+.qwrap input{background:var(--soft)}
+.shopbanner{background:linear-gradient(120deg,#f6e9d8,#efdcc6);border-color:#e3cdb0}
+details.own{background:var(--soft)}
+.target{background:var(--soft)}
+.badge{background:#9b2f221a;color:var(--acc)}
+#lvlbar button,.c3top .seg,.wbtns label,.updown button{background:#fbf6eed9!important;color:var(--ink)}
+#lvlbar button.on{background:var(--acc)!important;color:#fff8f0}
+.whint,.c3hint,#toast{background:#3a2a1ee0;font-family:var(--serif)}
+.sw button{border-color:#fffdf9}
+.segw button.on,.chips button.pri{background:var(--acc);border-color:var(--acc);color:#fff8f0}
+.pcard.cur{border-color:var(--acc);box-shadow:0 0 0 2px #9b2f2233}
 /* Katalog */
 .qwrap{position:relative;margin:2px 0 10px}
 .qwrap svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:#8a908c;fill:none;stroke-width:2}
@@ -226,7 +273,7 @@ header h1{min-width:0;flex:1}
 .ccats::-webkit-scrollbar{display:none}
 .ccats button{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:4px;width:76px;padding:10px 4px 8px;background:#fff;border:1px solid var(--line);border-radius:16px;font-size:12px;font-weight:600;color:#4c5450}
 .ccats button span{font-size:22px;line-height:1}
-.ccats button.on{background:linear-gradient(140deg,#33917a,var(--acc2));color:#fff;border-color:transparent;box-shadow:0 3px 10px #1f5a4b44}
+.ccats button.on{background:linear-gradient(140deg,#b8432f,var(--acc2));color:#fff;border-color:transparent;box-shadow:0 3px 10px #6e1f1644}
 .ghead{display:flex;align-items:baseline;justify-content:space-between;margin:16px 0 8px}
 .ghead b{font-size:15px;font-weight:700}
 .ghead small{color:var(--mut);font-size:12px}
@@ -1073,9 +1120,9 @@ function renderPlan() {
   const vw = r.width / V.s, vh = r.height / V.s, vx = V.cx - vw/2, vy = V.cy - vh/2;
   svg.setAttribute('viewBox', `${vx} ${vy} ${vw} ${vh}`);
   const px = 1 / V.s, fs = 12 * px;
-  let h = `<rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" fill="#f6f4ef"/>`;
-  for (let gx = Math.floor(vx/50)*50; gx < vx + vw; gx += 50) h += `<line x1="${gx}" y1="${vy}" x2="${gx}" y2="${vy + vh}" stroke="#00000010" stroke-width="${px}"/>`;
-  for (let gy = Math.floor(vy/50)*50; gy < vy + vh; gy += 50) h += `<line x1="${vx}" y1="${gy}" x2="${vx + vw}" y2="${gy}" stroke="#00000010" stroke-width="${px}"/>`;
+  let h = `<rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" fill="#f3ebdf"/>`;
+  for (let gx = Math.floor(vx/50)*50; gx < vx + vw; gx += 50) h += `<line x1="${gx}" y1="${vy}" x2="${gx}" y2="${vy + vh}" stroke="#6b4a3314" stroke-width="${px}"/>`;
+  for (let gy = Math.floor(vy/50)*50; gy < vy + vh; gy += 50) h += `<line x1="${vx}" y1="${gy}" x2="${vx + vw}" y2="${gy}" stroke="#6b4a3314" stroke-width="${px}"/>`;
   if (S.bg && bgURL) h += `<image href="${bgURL}" x="${S.bg.x}" y="${S.bg.y}" width="${S.bg.w}" height="${S.bg.w * S.bg.ratio}" opacity="${S.bg.op}" preserveAspectRatio="none" ${planMode === 'bgmove' ? '' : 'pointer-events="none"'}/>`;
   const ghost = S.bg && bgURL ? .55 : 1;
   const ptsStr = P => P.map(p => `${p.x},${p.y}`).join(' ');
@@ -1105,8 +1152,8 @@ function renderPlan() {
   }
   for (const m of S.media) if (m.pin && find('room', m.room)?.lvl === S.cur) {
     const {x, y, dir} = m.pin, a = dir * Math.PI / 180, L = 50*px, on = sel && sel.id === m.id;
-    h += `<g data-t="pin" data-id="${m.id}"><path d="M${x} ${y}L${x + Math.cos(a - .5)*L} ${y + Math.sin(a - .5)*L}L${x + Math.cos(a + .5)*L} ${y + Math.sin(a + .5)*L}Z" fill="#2f6f5e" fill-opacity=".28" stroke="#2f6f5e" stroke-width="${px}"/>
-      <circle cx="${x}" cy="${y}" r="${10*px}" fill="${on ? 'var(--sel)' : '#2f6f5e'}" stroke="#fff" stroke-width="${2*px}"/>
+    h += `<g data-t="pin" data-id="${m.id}"><path d="M${x} ${y}L${x + Math.cos(a - .5)*L} ${y + Math.sin(a - .5)*L}L${x + Math.cos(a + .5)*L} ${y + Math.sin(a + .5)*L}Z" fill="#9b2f22" fill-opacity=".28" stroke="#9b2f22" stroke-width="${px}"/>
+      <circle cx="${x}" cy="${y}" r="${10*px}" fill="${on ? 'var(--sel)' : '#9b2f22'}" stroke="#fff" stroke-width="${2*px}"/>
       <text x="${x}" y="${y + 4*px}" text-anchor="middle" font-size="${10*px}" fill="#fff">${m.type === 'vid' ? '▶' : '◉'}</text></g>`;
   }
   if (sel && sel.t === 'item') {
@@ -1640,7 +1687,8 @@ function thumbOf(it) {
   if (!thR) {
     const cv = document.createElement('canvas'); cv.width = 240; cv.height = 180;
     const ren = new THREE.WebGLRenderer({canvas:cv, antialias:true, alpha:true, preserveDrawingBuffer:true}); ren.setSize(240, 180, false); ren.outputColorSpace = THREE.SRGBColorSpace;
-    const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xffffff, 0xb8b0a2, 1.6)); const dl = new THREE.DirectionalLight(0xffffff, 1.4); dl.position.set(3, 6, 4); sc.add(dl);
+    const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xfff8ee, 0xa8988a, .7)); const dl = new THREE.DirectionalLight(0xfff4e4, 1.2); dl.position.set(3, 6, 4); sc.add(dl);
+    try { sc.environment = studioEnv(ren); } catch (e) {}
     thR = {ren, sc, cam:new THREE.PerspectiveCamera(30, 4/3, .05, 200)};
   }
   const g = furn({...it, x:0, y:0, rot:0, e:0}); thR.sc.add(g);
@@ -1649,7 +1697,7 @@ function thumbOf(it) {
   thR.cam.position.set(c.x + Math.sin(th)*Math.cos(el)*R0, c.y + Math.sin(el)*R0, c.z + Math.cos(th)*Math.cos(el)*R0); thR.cam.lookAt(c);
   thR.ren.render(thR.sc, thR.cam);
   const url = thR.ren.domElement.toDataURL('image/png');
-  thR.sc.remove(g); g.traverse(o => o.geometry?.dispose());
+  thR.sc.remove(g); g.traverse(disp);
   thCache.set(key, url); return url;
 }
 function thumbsLater(root) {
@@ -2541,7 +2589,7 @@ function arPreview(f) {
     const p = P[i], q = P[(i + 1) % n], L = Math.hypot(q.x - p.x, q.y - p.y), nx = -(q.y - p.y)/L, ny = (q.x - p.x)/L;
     h += `<text x="${(p.x + q.x)/2 - nx*5*u}" y="${(p.y + q.y)/2 - ny*5*u + 1.5*u}" font-size="${4*u}" text-anchor="middle" fill="#7a3e12" font-weight="700">${fmtM(L)}</text>`;
   }
-  const col = {window:'#4a8fc4', door:'#e0782f', open:'#d6b44a'};
+  const col = {window:'#4a8fc4', door:'#c4572a', open:'#d6b44a'};
   for (const o of f.ops) {
     const p = f.outer[o.edge], q = f.outer[(o.edge + 1) % n], L = Math.hypot(q.x - p.x, q.y - p.y), dx = (q.x - p.x)/L, dy = (q.y - p.y)/L;
     h += `<line x1="${p.x + dx*o.offset}" y1="${p.y + dy*o.offset}" x2="${p.x + dx*(o.offset + o.width)}" y2="${p.y + dy*(o.offset + o.width)}" stroke="${col[o.kind]}" stroke-width="${3*u}"/>`;
@@ -2668,9 +2716,9 @@ function vtDraw() {
     ${[l.a, l.b].map(q => `<circle cx="${q.x}" cy="${q.y}" r="${4*u}" fill="${col}" stroke="#fff" stroke-width="${u}"/>`).join('')}
     ${label ? `<text x="${(l.a.x + l.b.x)/2}" y="${(l.a.y + l.b.y)/2 - 6*u}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#fff" stroke="#000" stroke-width="${2.5*u}" paint-order="stroke">${label}</text>` : ''}`;
   if (vt.mode === 'measure') {
-    if (vt.ref) line(vt.ref, '#e0782f', `Referenz ${vt.refCm} cm`);
-    vt.lines.forEach(l => line(l, '#2f6f5e', `${vtCm(l)} cm`));
-    vt.pts.forEach(q => h += `<circle cx="${q.x}" cy="${q.y}" r="${5*u}" fill="${vt.ref ? '#2f6f5e' : '#e0782f'}" stroke="#fff" stroke-width="${u}"/>`);
+    if (vt.ref) line(vt.ref, '#c4572a', `Referenz ${vt.refCm} cm`);
+    vt.lines.forEach(l => line(l, '#9b2f22', `${vtCm(l)} cm`));
+    vt.pts.forEach(q => h += `<circle cx="${q.x}" cy="${q.y}" r="${5*u}" fill="${vt.ref ? '#9b2f22' : '#c4572a'}" stroke="#fff" stroke-width="${u}"/>`);
   }
   if (vt.mode === 'det' && vt.dets) vt.dets.forEach((d, i) => {
     const b = d.box, x = b.xmin*vt.nw, y = b.ymin*vt.nh, w = (b.xmax - b.xmin)*vt.nw, hh = (b.ymax - b.ymin)*vt.nh, col = d.on ? '#ffd166' : '#999';
@@ -2774,17 +2822,20 @@ function vtAct(act, b) {
 
 /* ================= 3D ================= */
 const cv = $('#three');
-let renderer, scene, camera, root, ceilings = [], sideGroups = [];
+let renderer, scene, camera, root, sun, ceilings = [], sideGroups = [];
 function init3D() {
   renderer = new THREE.WebGLRenderer({canvas:cv, antialias:true});
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  scene = new THREE.Scene(); scene.background = new THREE.Color('#e9e6df');
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  scene = new THREE.Scene(); scene.background = new THREE.Color('#ece4d8');
+  try { scene.environment = studioEnv(renderer); } catch (e) { console.warn(e); }
   camera = new THREE.PerspectiveCamera(62, 1, .05, 300);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x9a8f80, 1.7));
-  const dl = new THREE.DirectionalLight(0xffffff, 1.3); dl.position.set(6, 12, 4); scene.add(dl);
-  const dl2 = new THREE.DirectionalLight(0xffffff, .5); dl2.position.set(-5, 6, -6); scene.add(dl2);
+  scene.add(new THREE.HemisphereLight(0xfff8ee, 0x8a7a68, .8));
+  sun = new THREE.DirectionalLight(0xfff4e4, 1.35); sun.position.set(6, 12, 4); sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .02; sun.shadow.radius = 4; scene.add(sun); scene.add(sun.target);
+  const dl2 = new THREE.DirectionalLight(0xffffff, .35); dl2.position.set(-5, 6, -6); scene.add(dl2);
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({color:'#d7d3ca'}));
-  ground.rotation.x = -Math.PI/2; ground.position.y = -.003; scene.add(ground);
+  ground.rotation.x = -Math.PI/2; ground.position.y = -.003; ground.receiveShadow = true; scene.add(ground);
 }
 const texCache = {}, matCache = {};
 function getTex(t, c) {
@@ -2814,7 +2865,48 @@ function meterUV(g, w, h, d) {
   for (let f = 0; f < 6; f++) for (let i = 0; i < 4; i++) { const k = f*4 + i; uv.setXY(k, uv.getX(k)*dims[f][0], uv.getY(k)*dims[f][1]); }
   return g;
 }
-function box(w, h, d, m, x, y, z) { const me = new THREE.Mesh(meterUV(new THREE.BoxGeometry(w, h, d), w, h, d), M(m)); me.position.set(x, y, z); return me; }
+/* Abgerundete Quader: Kanten mit Radius statt messerscharf (wie echte Möbel) */
+const rbCache = new Map();
+function roundedBoxGeo(w, h, d, r, seg = 2) {
+  const key = [w, h, d, r].map(v => Math.round(v*2000)).join('|') + seg;
+  if (rbCache.has(key)) return rbCache.get(key);
+  const n = seg*2 + 1, g = new THREE.BoxGeometry(1, 1, 1, n, n, n), pos = g.attributes.position, nor = g.attributes.normal, uv = g.attributes.uv;
+  const hx = w/2 - r, hy = h/2 - r, hz = d/2 - r, v = new THREE.Vector3(), q = new THREE.Vector3();
+  const ax = c => { const i = Math.round((c + .5)*n); return i <= seg ? [-1, (i - seg)/seg] : [1, (i - seg - 1)/seg]; };
+  for (let i = 0; i < pos.count; i++) {
+    const [sx, tx] = ax(pos.getX(i)), [sy, ty] = ax(pos.getY(i)), [sz, tz] = ax(pos.getZ(i));
+    // gleichmäßige Rundung: Richtung auf der Kugel
+    q.set(Math.sin(tx*Math.PI/2), Math.sin(ty*Math.PI/2), Math.sin(tz*Math.PI/2)); if (q.lengthSq() < 1e-9) q.set(nor.getX(i), nor.getY(i), nor.getZ(i)); q.normalize();
+    v.set(sx*hx + q.x*r, sy*hy + q.y*r, sz*hz + q.z*r);
+    pos.setXYZ(i, v.x, v.y, v.z); nor.setXYZ(i, q.x, q.y, q.z);
+  }
+  // UVs in Metern je Seitenfläche (Hauptrichtung der Fläche bleibt erhalten)
+  const nIdx = (n + 1)*(n + 1);
+  for (let f = 0; f < 6; f++) for (let k = 0; k < nIdx; k++) { const i = f*nIdx + k, X = pos.getX(i), Y = pos.getY(i), Z = pos.getZ(i);
+    uv.setXY(i, f < 2 ? Z + d/2 : X + w/2, f < 2 ? Y + h/2 : f < 4 ? Z + d/2 : Y + h/2); }
+  g.computeBoundingBox(); g.computeBoundingSphere();
+  g.userData.keep = true; rbCache.set(key, g); return g;
+}
+function boxR(m, w, h, d) {
+  const mn = Math.min(w, h, d), soft = m && (m.t === 'fabric');
+  const r = soft ? Math.min(.07, mn*.38) : Math.min(.012, mn*.22);
+  return r < .0025 ? null : r;
+}
+function box(w, h, d, m, x, y, z) {
+  const r = boxR(m, w, h, d);
+  const geo = r ? roundedBoxGeo(w, h, d, r, m?.t === 'fabric' ? 3 : 2) : meterUV(new THREE.BoxGeometry(w, h, d), w, h, d);
+  const me = new THREE.Mesh(geo, M(m)); me.position.set(x, y, z); me.castShadow = true; return me;
+}
+const disp = o => { if (o.geometry && !o.geometry.userData.keep) o.geometry.dispose(); };
+// Weiches Studio-Umgebungslicht (für natürliche Reflexe auf allen Oberflächen)
+function studioEnv(ren) {
+  const pm = new THREE.PMREMGenerator(ren), sc = new THREE.Scene();
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(20, 32, 16), new THREE.ShaderMaterial({side:THREE.BackSide, uniforms:{}, vertexShader:'varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+    fragmentShader:'varying vec3 p; void main(){ float t = clamp(normalize(p).y*.5+.5,0.,1.); vec3 c = mix(vec3(.30,.26,.22), vec3(.78,.75,.71), smoothstep(.25,.85,t)); gl_FragColor = vec4(c,1.); }'}));
+  sc.add(sky);
+  for (const [x, y, z, s] of [[6, 10, 4, 6], [-7, 8, -3, 4], [0, 12, -8, 5]]) { const pl = new THREE.Mesh(new THREE.PlaneGeometry(s, s), new THREE.MeshBasicMaterial({color:new THREE.Color(1.5, 1.42, 1.3), side:THREE.DoubleSide})); pl.position.set(x, y, z); pl.lookAt(0, 0, 0); sc.add(pl); }
+  const tex = pm.fromScene(sc, .04).texture; pm.dispose(); return tex;
+}
 
 /* Umriss einer Öffnung (rechteckig / Rundbogen / rund) */
 function outline(p, shape, a, b, w, top, inset = 0) {
@@ -3233,7 +3325,7 @@ function defMat2(it) {
   const m = it.mat;
   return ({ochair:{t:'plain', c:'#2b2b2b'}, sofa:m, bed:{t:'fabric', c:'#f4f2ec'}, cabinet:{t:'metal', c:'#c9ccd0'}, lamp:{t:'plain', c:'#2b2b2b'}, plant:{t:'plain', c:'#b6774f'}, tv:{t:'plain', c:'#2b2b2b'}, stairs:{t:'metal', c:'#9a9ea3'}, tree:{t:'plain', c:'#6b4a33'}, conifer:{t:'plain', c:'#5a3f2c'}, flowers:{t:'plain', c:'#d9536f'}, bush:{t:'plain', c:'#f3c6d4'}, pond:{t:'plain', c:'#3f7a9a'}, palm:{t:'plain', c:'#8a6a48'}, grass:{t:'plain', c:'#efe6cf'}, pot:{t:'plain', c:'#4f7a3a'}, trellis:{t:'plain', c:'#3f6b35'}, pool:{t:'plain', c:'#3fb3d9'}, whirlpool:{t:'plain', c:'#5fc3e3'}, shower:{t:'metal', c:'#c9ccd0'}, bathtub:{t:'plain', c:'#ffffff'}, sink:{t:'plain', c:'#ffffff'}, sauna:{t:'wood', c:'#d9b98a'}})[it.k] || shade(m, .78);
 }
-function cyl(rt, rb, hh, mm, x, y, z, seg = 16) { const me = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, hh, seg), M(mm)); me.position.set(x, y, z); return me; }
+function cyl(rt, rb, hh, mm, x, y, z, seg = 16) { const me = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, hh, Math.max(seg, 28)), M(mm)); me.position.set(x, y, z); me.castShadow = true; return me; }
 /* ---- Eigenbau: Möbel aus Bauteilen ---- */
 const PARTS = {box:'Quader', cyl:'Zylinder', cone:'Kegel', sph:'Kugel'};
 const PICON = {box:'▭', cyl:'◯', cone:'△', sph:'●'};
@@ -3256,7 +3348,7 @@ function partGroup(it) {
   return {g, bb};
 }
 function partSize(it) {
-  const {g, bb} = partGroup(it); g.traverse(o => o.geometry?.dispose());
+  const {g, bb} = partGroup(it); g.traverse(disp);
   if (bb.isEmpty()) return;
   const s = bb.getSize(new THREE.Vector3());
   it.w = Math.max(1, r1(s.x*100)); it.h = Math.max(1, r1(s.y*100)); it.d = Math.max(1, r1(s.z*100));
@@ -3291,7 +3383,7 @@ function toParts(it) {
     if (mi === 3) p.mt = src ? {...src} : {t:'plain', c:'#' + (o.material?.color?.getHexString?.() || 'cccccc')};
     if (p.w > .1 && p.h > .1 && p.d > .1) parts.push(p);
   });
-  g.traverse(o => o.geometry?.dispose());
+  g.traverse(disp);
   return parts;
 }
 function gardenFurn(g, it, w, d, h, m, m2, O_) {
@@ -3681,7 +3773,8 @@ function furn(it) {
       g.add(box(w, base - lg, d, m, 0, lg + (base - lg)/2, 0));
       if (lg) for (const sx of [-1, 1]) for (const sz of [-1, 1]) leg(O_('legs'), .05, lg, m, sx*(w/2 - .05), sz*(d/2 - .05));
       g.add(box(w - .08, .18, d - .14, m2, 0, base + .09, .04));
-      g.add(box(w - .2, .1, .4, {t:'plain', c:'#ffffff'}, 0, base + .23, -d/2 + .33));
+      { const np = w > 1.25 ? 2 : 1, pw = Math.min(.62, (w - .2)/np - .04); for (let i = 0; i < np; i++) g.add(box(pw, .13, .4, {t:'fabric', c:'#ffffff'}, -((np - 1)/2)*(pw + .05) + i*(pw + .05), base + .24, -d/2 + .34)); }
+      g.add(box(w - .02, .07, (d - .14)*.6, {t:'fabric', c:shade(m2, .93).c}, 0, base + .19, d/2 - (d - .14)*.3 - .02));
       if (head === 'high') g.add(box(w, Math.max(.9, h), .05, m, 0, Math.max(.9, h)/2, -d/2 + .025));
       if (head === 'low') g.add(box(w, .6, .05, m, 0, .3, -d/2 + .025));
       if (head === 'padded') { g.add(box(w, 1.05, .05, m, 0, .525, -d/2 + .025)); g.add(box(w - .06, .55, .08, {t:'fabric', c:m2.c}, 0, base + .45, -d/2 + .08)); }
@@ -3781,7 +3874,7 @@ function furn(it) {
 function planeUV(g, w, d) { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i)*w, uv.getY(i)*d); return g; }
 function build3D() {
   if (!renderer) init3D();
-  if (root) { scene.remove(root); root.traverse(o => o.geometry && o.geometry.dispose()); }
+  if (root) { scene.remove(root); root.traverse(disp); }
   root = new THREE.Group(); ceilings = []; sideGroups = [];
   const ce0 = curFloor().elev;
   for (const f of S.floors) {
@@ -3798,14 +3891,21 @@ function build3D() {
       ce.position.y = H; ce.visible = mode === 'walk' && f.id === S.cur; ceilings.push(ce); fg.add(ce);
       for (let i = 0; i < r.pts.length; i++) buildSide(r, i, fg);
     }
-    for (const it of S.items.filter(i => i.lvl === f.id)) fg.add(furn(it));
+    for (const it of S.items.filter(i => i.lvl === f.id)) { const fo = furn(it); fo.userData.item = true; fg.add(fo); }
   }
   if (S.ext) {
     buildGarden(root);
     if (extView || mode === 'walk') buildRoof(root, mode === '3d' && extView ? 1e9 : ce0);
   }
+  root.traverse(o => { if (o.isMesh) { o.receiveShadow = true; if (o.material === GLASS || o.material?.transparent) o.castShadow = false; } });
+  for (const fg of root.children) fg.children?.forEach(c => { if (c.userData?.item) c.traverse(o => { if (o.isMesh && !o.material?.transparent) o.castShadow = true; }); });
+  if (extView && mode === '3d') root.traverse(o => { if (o.isMesh && !o.material?.transparent && o.material !== GLASS) o.castShadow = true; });
+  { const B = (S.ext?.garden.on && plotBounds()) || (() => { const b = bounds(); return {x:b.cx - b.w/2 - 300, y:b.cy - b.h/2 - 300, w:b.w + 600, h:b.h + 600}; })();
+    const cx = (B.x + B.w/2)/100, cz = (B.y + B.h/2)/100, R0 = Math.max(B.w, B.h)/200 + 2, sc = sun.shadow.camera;
+    sun.position.set(cx + R0*.55, 18 + R0*.6, cz + R0*.35); sun.target.position.set(cx, 0, cz); sun.target.updateMatrixWorld();
+    sc.left = -R0; sc.right = R0; sc.top = R0; sc.bottom = -R0; sc.near = .5; sc.far = 60 + R0*2; sc.updateProjectionMatrix(); }
   scene.add(root);
-  scene.background.set(mode === 'walk' ? '#cfe1ec' : '#e9e6df');
+  scene.background.set(mode === 'walk' ? '#cfe1ec' : '#ece4d8');
 }
 function resize3D() {
   if (!renderer) return;
@@ -4014,7 +4114,8 @@ function shopInit() {
   shopRen?.dispose();
   shopRen = new THREE.WebGLRenderer({canvas:cv2, antialias:true, alpha:true}); shopRen.setPixelRatio(Math.min(devicePixelRatio, 2));
   const r = cv2.getBoundingClientRect(); shopRen.setSize(r.width, r.height, false);
-  const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xffffff, 0x9a8f80, 1.7)); const dl = new THREE.DirectionalLight(0xffffff, 1.3); dl.position.set(3, 6, 4); sc.add(dl);
+  const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xfff8ee, 0x8a7a68, .8)); const dl = new THREE.DirectionalLight(0xfff4e4, 1.25); dl.position.set(3, 6, 4); sc.add(dl);
+  try { sc.environment = studioEnv(shopRen); } catch (e) {}
   const fl = new THREE.Mesh(new THREE.CircleGeometry(4, 48), new THREE.MeshStandardMaterial({color:'#ece8e1'})); fl.rotation.x = -Math.PI/2; sc.add(fl);
   const cam = new THREE.PerspectiveCamera(40, r.width / r.height, .05, 100);
   Object.assign(shop, {sc, cam, grp:null});
@@ -4046,7 +4147,7 @@ function shopInit() {
 }
 function shopBuild() {
   if (!shop?.sc) return;
-  if (shop.grp) { shop.sc.remove(shop.grp); shop.grp.traverse(o => o.geometry?.dispose()); }
+  if (shop.grp) { shop.sc.remove(shop.grp); shop.grp.traverse(disp); }
   if (shop.hl) { shop.sc.remove(shop.hl); shop.hl.geometry.dispose(); shop.hl = null; }
   shop.grp = furn({...shop.it, x:0, y:0, rot:0, e:shop.it.e || 0}); shop.sc.add(shop.grp);
   if (shop.it.k === 'build' && shop.sel) {
@@ -4207,7 +4308,7 @@ function openExt(tab) {
     const T = X.roof.type, pitched = T !== 'none' && T !== 'flat', topF = topFloorInfo(), trs = topF ? S.rooms.filter(r => r.lvl === topF.id) : [];
     body = `<div class="sub">Aufbau</div>${extSeg('roof.mode', {house:'🏠 Ein Dach fürs ganze Haus', rooms:'🧩 Jeder Raum eigenes Dach'})}
       <div class="sub">${X.roof.mode === 'rooms' ? 'Standard-Dachform' : 'Dachform'}</div>
-      <div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(96px,1fr))">${Object.entries(ROOFS).map(([k, l]) => `<button class="card ${k === T ? 'on' : ''}" data-act="extSet" data-path="roof.type" data-v="${k}" style="${k === T ? 'border-color:var(--acc);box-shadow:0 0 0 2px #2a746144' : ''}"><div class="th" style="aspect-ratio:5/4">${roofIcon(k)}</div><div class="tx" style="padding:6px 8px 8px"><b style="font-size:12.5px">${l}</b></div></button>`).join('')}</div>
+      <div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(96px,1fr))">${Object.entries(ROOFS).map(([k, l]) => `<button class="card ${k === T ? 'on' : ''}" data-act="extSet" data-path="roof.type" data-v="${k}" style="${k === T ? 'border-color:var(--acc);box-shadow:0 0 0 2px #9b2f2244' : ''}"><div class="th" style="aspect-ratio:5/4">${roofIcon(k)}</div><div class="tx" style="padding:6px 8px 8px"><b style="font-size:12.5px">${l}</b></div></button>`).join('')}</div>
       ${X.roof.mode === 'rooms' && trs.length ? `<div class="sub">Dach je Raum (${esc(topF.name)})</div>${trs.map(r => `<div class="g2" style="margin:4px 0;align-items:end"><label>${esc(r.name)}<select data-extroom="${r.id}" data-f="type"><option value="">Standard</option>${opts(ROOFS, r.roof?.type || '')}</select></label><label>Richtung<select data-extroom="${r.id}" data-f="dir">${opts({'':'Standard', x:'Links ↔ Rechts', z:'Oben ↕ Unten'}, r.roof?.dir || '')}</select></label></div>`).join('')}<p class="hint">So kannst du z. B. ein L-förmiges Haus mit zwei Satteldächern oder einen Anbau mit Pultdach bauen.</p>` : ''}
       ${pitched ? `<div class="sub">Form</div><div class="g2">${extNum('roof.pitch', 'Neigung (°)', 3, 70)}${extNum('roof.over', 'Überstand (cm)', 0, 150, 5)}</div>
         <div class="g2">${extNum('roof.knee', 'Kniestock (cm)', 0, 200, 10)}${T === 'gable' ? extNum('roof.ridge', 'Firstlage (%)', 15, 85, 5) : T === 'saw' ? extNum('roof.teeth', 'Anzahl Sheds', 2, 8) : '<span></span>'}</div>
