@@ -445,19 +445,96 @@ const CAT = [
   {g:'Pflanzen', n:'Zimmerpflanze klein', w:30, d:30, h:60, m:{t:'plain', c:'#4f7a52'}, k:'plant'},
   {g:'Pflanzen', n:'Monstera', w:60, d:60, h:120, m:{t:'plain', c:'#3f6b43'}, k:'plant'},
   {g:'Pflanzen', n:'Zimmerpflanze groß', w:45, d:45, h:150, m:{t:'plain', c:'#4f7a52'}, k:'plant'},
-  {g:'Garten', n:'Laubbaum', w:300, d:300, h:550, m:{t:'plain', c:'#4f7a3a'}, m2:{t:'plain', c:'#6b4a33'}, k:'tree'},
-  {g:'Garten', n:'Obstbaum klein', w:200, d:200, h:350, m:{t:'plain', c:'#5f8a40'}, m2:{t:'plain', c:'#6b4a33'}, k:'tree', o:{fruit:true}},
-  {g:'Garten', n:'Nadelbaum', w:200, d:200, h:650, m:{t:'plain', c:'#2f5a3a'}, m2:{t:'plain', c:'#5a3f2c'}, k:'conifer'},
-  {g:'Garten', n:'Busch', w:110, d:110, h:100, m:{t:'plain', c:'#557f3c'}, k:'bush'},
-  {g:'Garten', n:'Hecke', w:300, d:60, h:160, m:{t:'plain', c:'#3f6b35'}, k:'hedge'},
-  {g:'Garten', n:'Blumenbeet', w:200, d:80, h:40, m:{t:'plain', c:'#5a4030'}, m2:{t:'plain', c:'#d9536f'}, k:'flowers'},
-  {g:'Garten', n:'Gehweg Pflaster', w:120, d:400, h:3, m:{t:'paving', c:'#a9a49a'}, k:'path'},
-  {g:'Garten', n:'Kiesweg', w:100, d:400, h:3, m:{t:'gravel', c:'#c9c2b4'}, k:'path'},
-  {g:'Garten', n:'Terrasse Holz', w:400, d:300, h:12, m:{t:'wood', c:'#9a6a40'}, k:'path'},
-  {g:'Garten', n:'Terrasse Stein', w:400, d:300, h:5, m:{t:'tiles', c:'#a9a9a4'}, k:'path'},
-  {g:'Garten', n:'Gartenteich', w:300, d:200, h:30, m:{t:'concrete', c:'#9a958c'}, k:'pond'},
-  {g:'Garten', n:'Gartenzaun Holz', w:300, d:6, h:100, m:{t:'wood', c:'#c09060'}, k:'fence'},
-  {g:'Garten', n:'Gartenzaun Metall', w:300, d:5, h:120, m:{t:'plain', c:'#3b3f45'}, k:'fence', o:{style:'metal'}},
+  // ---- Garten: Bäume
+  {g:'Garten', sg:'Bäume', n:'Laubbaum', w:300, d:300, h:550, m:{t:'plain', c:'#4f7a3a'}, m2:{t:'plain', c:'#6b4a33'}, k:'tree'},
+  {g:'Garten', sg:'Bäume', n:'Obstbaum klein', w:200, d:200, h:350, m:{t:'plain', c:'#5f8a40'}, m2:{t:'plain', c:'#6b4a33'}, k:'tree', o:{fruit:true}},
+  {g:'Garten', sg:'Bäume', n:'Birke', w:220, d:220, h:700, m:{t:'plain', c:'#7fa64f'}, m2:{t:'plain', c:'#ece8de'}, k:'tree', o:{birch:true}},
+  {g:'Garten', sg:'Bäume', n:'Kirschbaum (Blüte)', w:300, d:300, h:450, m:{t:'plain', c:'#f2b8c8'}, m2:{t:'plain', c:'#5a3a2c'}, k:'tree', o:{crown:'wide'}},
+  {g:'Garten', sg:'Bäume', n:'Trauerweide', w:450, d:450, h:650, m:{t:'plain', c:'#8bab4f'}, m2:{t:'plain', c:'#6b5440'}, k:'tree', o:{crown:'weeping'}},
+  {g:'Garten', sg:'Bäume', n:'Kugelbaum', w:150, d:150, h:330, m:{t:'plain', c:'#4f7f3a'}, m2:{t:'plain', c:'#5a4030'}, k:'tree', o:{crown:'ball'}},
+  {g:'Garten', sg:'Bäume', n:'Ahorn rot', w:320, d:320, h:500, m:{t:'plain', c:'#b0442f'}, m2:{t:'plain', c:'#5a3f2c'}, k:'tree'},
+  {g:'Garten', sg:'Bäume', n:'Nadelbaum', w:200, d:200, h:650, m:{t:'plain', c:'#2f5a3a'}, m2:{t:'plain', c:'#5a3f2c'}, k:'conifer'},
+  {g:'Garten', sg:'Bäume', n:'Säulenzypresse', w:80, d:80, h:600, m:{t:'plain', c:'#2f5537'}, m2:{t:'plain', c:'#5a3f2c'}, k:'conifer', o:{tiers:1}},
+  {g:'Garten', sg:'Bäume', n:'Kiefer', w:300, d:300, h:800, m:{t:'plain', c:'#3d5f3a'}, m2:{t:'plain', c:'#7a4f33'}, k:'tree', o:{crown:'pine'}},
+  {g:'Garten', sg:'Bäume', n:'Palme', w:300, d:300, h:550, m:{t:'plain', c:'#4f8a3a'}, m2:{t:'plain', c:'#8a6a48'}, k:'palm'},
+  {g:'Garten', sg:'Bäume', n:'Zwergpalme', w:160, d:160, h:200, m:{t:'plain', c:'#5a9440'}, m2:{t:'plain', c:'#7a5a3a'}, k:'palm', o:{fronds:12}},
+  // ---- Garten: Sträucher & Hecken
+  {g:'Garten', sg:'Sträucher & Hecken', n:'Busch', w:110, d:110, h:100, m:{t:'plain', c:'#557f3c'}, k:'bush'},
+  {g:'Garten', sg:'Sträucher & Hecken', n:'Rosenbusch', w:90, d:90, h:110, m:{t:'plain', c:'#3f6b35'}, m2:{t:'plain', c:'#c8253f'}, k:'bush', o:{blossom:true}},
+  {g:'Garten', sg:'Sträucher & Hecken', n:'Hortensie', w:120, d:120, h:110, m:{t:'plain', c:'#4f7a3a'}, m2:{t:'plain', c:'#7a9ae0'}, k:'bush', o:{blossom:true, big:true}},
+  {g:'Garten', sg:'Sträucher & Hecken', n:'Flieder', w:200, d:200, h:280, m:{t:'plain', c:'#4f7a3a'}, m2:{t:'plain', c:'#b38ad9'}, k:'bush', o:{blossom:true, big:true}},
+  {g:'Garten', sg:'Sträucher & Hecken', n:'Buchsbaumkugel', w:70, d:70, h:70, m:{t:'plain', c:'#3e6b33'}, k:'bush', o:{shape:'ball'}},
+  {g:'Garten', sg:'Sträucher & Hecken', n:'Formschnitt-Würfel', w:80, d:80, h:80, m:{t:'plain', c:'#3e6b33'}, k:'bush', o:{shape:'cube'}},
+  {g:'Garten', sg:'Sträucher & Hecken', n:'Hecke', w:300, d:60, h:160, m:{t:'plain', c:'#3f6b35'}, k:'hedge'},
+  {g:'Garten', sg:'Sträucher & Hecken', n:'Thuja-Hecke', w:300, d:70, h:200, m:{t:'plain', c:'#2f5537'}, k:'hedge', o:{round:true}},
+  {g:'Garten', sg:'Sträucher & Hecken', n:'Ziergras', w:90, d:90, h:120, m:{t:'plain', c:'#b8b06a'}, k:'grass'},
+  {g:'Garten', sg:'Sträucher & Hecken', n:'Pampasgras', w:150, d:150, h:220, m:{t:'plain', c:'#9aa06a'}, m2:{t:'plain', c:'#efe6cf'}, k:'grass', o:{plumes:true}},
+  {g:'Garten', sg:'Sträucher & Hecken', n:'Bambus', w:150, d:80, h:350, m:{t:'plain', c:'#6f9a3a'}, k:'grass', o:{style:'bamboo'}},
+  {g:'Garten', sg:'Sträucher & Hecken', n:'Schilf am Wasser', w:120, d:60, h:180, m:{t:'plain', c:'#8a9a4a'}, k:'grass', o:{style:'reed'}},
+  // ---- Garten: Blumen & Beete
+  {g:'Garten', sg:'Blumen & Beete', n:'Blumenbeet bunt', w:200, d:80, h:40, m:{t:'plain', c:'#5a4030'}, m2:{t:'plain', c:'#d9536f'}, k:'flowers'},
+  {g:'Garten', sg:'Blumen & Beete', n:'Rosenbeet', w:200, d:80, h:60, m:{t:'plain', c:'#5a4030'}, m2:{t:'plain', c:'#c8253f'}, k:'flowers', o:{mono:true}},
+  {g:'Garten', sg:'Blumen & Beete', n:'Lavendelbeet', w:200, d:60, h:50, m:{t:'plain', c:'#6b5a48'}, m2:{t:'plain', c:'#8a6fc9'}, k:'flowers', o:{mono:true, dense:true}},
+  {g:'Garten', sg:'Blumen & Beete', n:'Tulpenbeet', w:150, d:70, h:45, m:{t:'plain', c:'#5a4030'}, m2:{t:'plain', c:'#e8433a'}, k:'flowers'},
+  {g:'Garten', sg:'Blumen & Beete', n:'Sonnenblumen', w:150, d:60, h:180, m:{t:'plain', c:'#5a4030'}, m2:{t:'plain', c:'#f2c230'}, k:'flowers', o:{mono:true, big:true, edge:false}},
+  {g:'Garten', sg:'Blumen & Beete', n:'Hochbeet Gemüse', w:200, d:80, h:80, m:{t:'wood', c:'#9a6a40'}, k:'raised'},
+  {g:'Garten', sg:'Blumen & Beete', n:'Kräuterbeet', w:120, d:60, h:70, m:{t:'wood', c:'#b98a5e'}, k:'raised', o:{crop:'herbs'}},
+  {g:'Garten', sg:'Blumen & Beete', n:'Kübel mit Olivenbaum', w:70, d:70, h:180, m:{t:'concrete', c:'#a9a49a'}, m2:{t:'plain', c:'#7a9a6a'}, k:'pot', o:{plant:'olive'}},
+  {g:'Garten', sg:'Blumen & Beete', n:'Kübel mit Buchskugel', w:50, d:50, h:100, m:{t:'plain', c:'#3b3f45'}, m2:{t:'plain', c:'#3e6b33'}, k:'pot', o:{plant:'ball'}},
+  {g:'Garten', sg:'Blumen & Beete', n:'Blumenkübel', w:50, d:50, h:70, m:{t:'plain', c:'#b5553a'}, m2:{t:'plain', c:'#e85a8a'}, k:'pot', o:{plant:'flowers'}},
+  {g:'Garten', sg:'Blumen & Beete', n:'Kaktus im Topf', w:40, d:40, h:110, m:{t:'plain', c:'#c27a4a'}, m2:{t:'plain', c:'#4f8a4a'}, k:'pot', o:{plant:'cactus'}},
+  {g:'Garten', sg:'Blumen & Beete', n:'Rankgitter mit Efeu', w:120, d:15, h:200, m:{t:'wood', c:'#b98a5e'}, m2:{t:'plain', c:'#3f6b35'}, k:'trellis'},
+  {g:'Garten', sg:'Blumen & Beete', n:'Rankgitter mit Rosen', w:120, d:15, h:200, m:{t:'plain', c:'#f2f0ea'}, m2:{t:'plain', c:'#3f6b35'}, k:'trellis', o:{blossom:true}},
+  {g:'Garten', sg:'Blumen & Beete', n:'Findlinge / Steingarten', w:200, d:150, h:60, m:{t:'concrete', c:'#9a958c'}, k:'rock'},
+  // ---- Garten: Wege & Terrassen
+  {g:'Garten', sg:'Wege & Terrassen', n:'Gehweg Pflaster', w:120, d:400, h:3, m:{t:'paving', c:'#a9a49a'}, k:'path'},
+  {g:'Garten', sg:'Wege & Terrassen', n:'Kiesweg', w:100, d:400, h:3, m:{t:'gravel', c:'#c9c2b4'}, k:'path'},
+  {g:'Garten', sg:'Wege & Terrassen', n:'Trittsteine', w:60, d:300, h:3, m:{t:'concrete', c:'#a9a49a'}, k:'path', o:{steps:true}},
+  {g:'Garten', sg:'Wege & Terrassen', n:'Terrasse Holz', w:400, d:300, h:12, m:{t:'wood', c:'#9a6a40'}, k:'path'},
+  {g:'Garten', sg:'Wege & Terrassen', n:'Terrasse Stein', w:400, d:300, h:5, m:{t:'tiles', c:'#a9a9a4'}, k:'path'},
+  // ---- Garten: Pools & Wasser
+  {g:'Garten', sg:'Pools & Wasser', n:'Pool 8×4 m', w:800, d:400, h:20, m:{t:'tiles', c:'#e8e4da'}, m2:{t:'plain', c:'#3fb3d9'}, k:'pool'},
+  {g:'Garten', sg:'Pools & Wasser', n:'Pool oval', w:600, d:350, h:20, m:{t:'concrete', c:'#d9d6cf'}, m2:{t:'plain', c:'#3fb3d9'}, k:'pool', o:{shape:'oval'}},
+  {g:'Garten', sg:'Pools & Wasser', n:'Infinity-Pool', w:1000, d:350, h:30, m:{t:'tiles', c:'#3b3f45'}, m2:{t:'plain', c:'#2f8fb0'}, k:'pool', o:{edge:'infinity'}},
+  {g:'Garten', sg:'Pools & Wasser', n:'Aufstellpool rund', w:450, d:450, h:120, m:{t:'plain', c:'#5b8fb0'}, m2:{t:'plain', c:'#5fc3e3'}, k:'pool', o:{shape:'round', type:'above'}},
+  {g:'Garten', sg:'Pools & Wasser', n:'Whirlpool außen', w:220, d:220, h:90, m:{t:'cladding', c:'#7a5236'}, m2:{t:'plain', c:'#5fc3e3'}, k:'whirlpool', o:{shape:'square'}},
+  {g:'Garten', sg:'Pools & Wasser', n:'Badefass (Hot Tub)', w:200, d:200, h:100, m:{t:'wood', c:'#9a6a40'}, m2:{t:'plain', c:'#5fc3e3'}, k:'whirlpool', o:{shape:'round'}},
+  {g:'Garten', sg:'Pools & Wasser', n:'Gartenteich', w:300, d:200, h:30, m:{t:'concrete', c:'#9a958c'}, k:'pond'},
+  {g:'Garten', sg:'Pools & Wasser', n:'Gartendusche', w:60, d:60, h:230, m:{t:'metal', c:'#c9ccd0'}, k:'shower', o:{type:'garden'}},
+  {g:'Garten', sg:'Pools & Wasser', n:'Fasssauna', w:250, d:200, h:220, m:{t:'cladding', c:'#b98a5e'}, m2:{t:'wood', c:'#d9b98a'}, k:'sauna', o:{type:'barrel'}},
+  // ---- Garten: Zäune
+  {g:'Garten', sg:'Zäune', n:'Gartenzaun Holz', w:300, d:6, h:100, m:{t:'wood', c:'#c09060'}, k:'fence'},
+  {g:'Garten', sg:'Zäune', n:'Sichtschutzzaun', w:180, d:6, h:180, m:{t:'wood', c:'#7a5236'}, k:'fence', o:{style:'planks'}},
+  {g:'Garten', sg:'Zäune', n:'Gartenzaun Metall', w:300, d:5, h:120, m:{t:'plain', c:'#3b3f45'}, k:'fence', o:{style:'metal'}},
+  // ---- Bad & Wellness
+  {g:'Duschen', n:'Walk-in-Dusche', w:120, d:90, h:210, m:{t:'tiles', c:'#e8e4da'}, m2:{t:'metal', c:'#c9ccd0'}, k:'shower', o:{type:'walkin'}},
+  {g:'Duschen', n:'Eckdusche 90×90', w:90, d:90, h:205, m:{t:'tiles', c:'#f2f0ea'}, m2:{t:'metal', c:'#c9ccd0'}, k:'shower', o:{type:'corner'}},
+  {g:'Duschen', n:'Nischendusche', w:100, d:90, h:205, m:{t:'tiles', c:'#d9d6cf'}, m2:{t:'metal', c:'#2c2d30'}, k:'shower', o:{type:'niche'}},
+  {g:'Duschen', n:'Regendusche schwarz', w:140, d:100, h:220, m:{t:'tiles', c:'#3b3f45'}, m2:{t:'metal', c:'#2c2d30'}, k:'shower', o:{type:'walkin', head:'rain', wall:true}},
+  {g:'Duschen', n:'Dampfdusche', w:110, d:110, h:220, m:{t:'tiles', c:'#e8e4da'}, m2:{t:'metal', c:'#c9ccd0'}, k:'shower', o:{type:'steam', head:'rain'}},
+  {g:'Badewannen', n:'Einbauwanne 170×75', w:170, d:75, h:58, m:{t:'tiles', c:'#e8e4da'}, m2:{t:'plain', c:'#ffffff'}, k:'bathtub'},
+  {g:'Badewannen', n:'Freistehende Wanne', w:175, d:80, h:60, m:{t:'plain', c:'#ffffff'}, m2:{t:'metal', c:'#c9ccd0'}, k:'bathtub', o:{type:'free'}},
+  {g:'Badewannen', n:'Nostalgie-Wanne mit Füßen', w:170, d:78, h:65, m:{t:'plain', c:'#f7f4ee'}, m2:{t:'metal', c:'#b8945a'}, k:'bathtub', o:{type:'free', feet:true}},
+  {g:'Badewannen', n:'Wanne schwarz matt', w:180, d:85, h:58, m:{t:'plain', c:'#2b2b2b'}, m2:{t:'metal', c:'#2c2d30'}, k:'bathtub', o:{type:'free'}},
+  {g:'Badewannen', n:'Badewanne mit Wasser', w:170, d:75, h:58, m:{t:'plain', c:'#ffffff'}, m2:{t:'plain', c:'#ffffff'}, k:'bathtub', o:{water:true}},
+  {g:'Whirlpools', n:'Whirlpool rund Ø 200', w:200, d:200, h:85, m:{t:'plain', c:'#e8e4da'}, m2:{t:'plain', c:'#5fc3e3'}, k:'whirlpool', o:{shape:'round'}},
+  {g:'Whirlpools', n:'Whirlpool eckig 220', w:220, d:220, h:90, m:{t:'cladding', c:'#4a4a48'}, m2:{t:'plain', c:'#5fc3e3'}, k:'whirlpool', o:{shape:'square'}},
+  {g:'Whirlpools', n:'Eck-Whirlpool', w:160, d:160, h:60, m:{t:'tiles', c:'#e8e4da'}, m2:{t:'plain', c:'#5fc3e3'}, k:'whirlpool', o:{shape:'corner'}},
+  {g:'Waschen & WC', n:'Waschtisch 80', w:80, d:48, h:85, m:{t:'wood', c:'#b98a5e'}, m2:{t:'plain', c:'#ffffff'}, k:'sink'},
+  {g:'Waschen & WC', n:'Doppelwaschtisch 140', w:140, d:50, h:85, m:{t:'plain', c:'#ffffff'}, m2:{t:'plain', c:'#ffffff'}, k:'sink', o:{double:true}},
+  {g:'Waschen & WC', n:'Waschbecken mit Spiegel', w:60, d:45, h:85, m:{t:'plain', c:'#3b3f45'}, m2:{t:'plain', c:'#ffffff'}, k:'sink', o:{mirror:true, cab:false}},
+  {g:'Waschen & WC', n:'WC wandhängend', w:37, d:54, h:40, m:{t:'plain', c:'#ffffff'}, k:'toilet'},
+  {g:'Waschen & WC', n:'WC stehend', w:38, d:68, h:80, m:{t:'plain', c:'#ffffff'}, k:'toilet', o:{tank:true}},
+  {g:'Sauna', n:'Saunakabine 200×180', w:200, d:180, h:205, m:{t:'cladding', c:'#c49a6c'}, m2:{t:'wood', c:'#d9b98a'}, k:'sauna'},
+  {g:'Sauna', n:'Glassauna', w:220, d:200, h:210, m:{t:'cladding', c:'#7a5236'}, m2:{t:'wood', c:'#c49a6c'}, k:'sauna', o:{type:'glass'}},
+  {g:'Sauna', n:'Infrarotkabine', w:120, d:105, h:190, m:{t:'cladding', c:'#d9b98a'}, m2:{t:'wood', c:'#e8d2ae'}, k:'sauna', o:{type:'infra'}},
+  // ---- Säulen (Bauteile)
+  {g:'Säulen', n:'Säule rund', w:30, d:30, h:250, m:{t:'plaster', c:'#f2f0ea'}, k:'column'},
+  {g:'Säulen', n:'Säule eckig', w:30, d:30, h:250, m:{t:'concrete', c:'#b9b6b0'}, k:'column', o:{shape:'square'}},
+  {g:'Säulen', n:'Klassische Säule', w:45, d:45, h:250, m:{t:'marble', c:'#efece6'}, k:'column', o:{shape:'classic'}},
+  {g:'Säulen', n:'Holzstütze', w:16, d:16, h:250, m:{t:'wood', c:'#9a6a40'}, k:'column', o:{shape:'square'}},
+  {g:'Säulen', n:'Stahlstütze', w:12, d:12, h:250, m:{t:'metal', c:'#3b3f45'}, k:'column', o:{shape:'round'}},
+  {g:'Säulen', n:'Wandpfeiler', w:40, d:20, h:250, m:{t:'plaster', c:'#f2f0ea'}, k:'column', o:{shape:'square'}},
   {g:'Lampen', n:'Stehlampe', w:30, d:30, h:160, m:{t:'plain', c:'#f2efe6'}, k:'lamp'},
   {g:'Lampen', n:'Stehlampe groß', w:40, d:40, h:180, m:{t:'plain', c:'#2b2b2b'}, k:'lamp'},
   // Küche & Sonstiges
@@ -474,10 +551,21 @@ const CAT = [
 ];
 // Kommoden & Nachttische standardmäßig mit Schubladen
 CAT.forEach(c => { if (['Kommoden', 'Nachttische'].includes(c.g) && c.k === 'cabinet' && !/ALEX/.test(c.n)) c.o = {front:'drawers'}; if (/ALEX Schubladen/.test(c.n)) c.o = {front:'drawers', parts:5}; });
-const KINDS = {box:'Box', table:'Tisch', desk:'Schreibtisch', bed:'Bett', sofa:'Sofa/Sessel', chair:'Stuhl', ochair:'Bürostuhl', shelf:'Regal', cabinet:'Schrank', tv:'Fernseher', lamp:'Lampe', plant:'Pflanze', rug:'Teppich', tree:'Laubbaum', conifer:'Nadelbaum', bush:'Busch', hedge:'Hecke', flowers:'Blumenbeet', path:'Weg / Fläche', pond:'Teich', fence:'Zaun'};
-const GARDEN = {tree:1, conifer:1, bush:1, hedge:1, flowers:1, path:1, pond:1, fence:1};
-const ROUND2D = {tree:1, conifer:1, bush:1, pond:1};
-const FLAT2D = {rug:1, path:1, pond:1, flowers:1};
+const KINDS = {box:'Box', table:'Tisch', desk:'Schreibtisch', bed:'Bett', sofa:'Sofa/Sessel', chair:'Stuhl', ochair:'Bürostuhl', shelf:'Regal', cabinet:'Schrank', tv:'Fernseher', lamp:'Lampe', plant:'Pflanze', rug:'Teppich', tree:'Laubbaum', conifer:'Nadelbaum', bush:'Busch', hedge:'Hecke', flowers:'Blumenbeet', path:'Weg / Fläche', pond:'Teich', fence:'Zaun', palm:'Palme', grass:'Gräser / Bambus', pot:'Kübelpflanze', raised:'Hochbeet', trellis:'Rankgitter', rock:'Steine', pool:'Pool', whirlpool:'Whirlpool', shower:'Dusche', bathtub:'Badewanne', sink:'Waschtisch', toilet:'WC', sauna:'Sauna', column:'Säule'};
+const GARDEN = {tree:1, conifer:1, bush:1, hedge:1, flowers:1, path:1, pond:1, fence:1, palm:1, grass:1, pot:1, raised:1, trellis:1, rock:1, pool:1};
+const ROUND2D = {tree:1, conifer:1, bush:1, pond:1, palm:1, grass:1, pot:1};
+const FLAT2D = {rug:1, path:1, pond:1, flowers:1, pool:1};
+function round2D(it) {
+  const o = it.opts || {};
+  if (it.k === 'rug') return !!o.round;
+  if (it.k === 'pond') return o.round !== false;
+  if (it.k === 'column') return (o.shape || 'round') !== 'square';
+  if (it.k === 'whirlpool') return (o.shape || 'round') === 'round';
+  if (it.k === 'pool') return o.shape === 'oval' || o.shape === 'round';
+  if (it.k === 'bathtub') return o.type === 'free';
+  if (it.k === 'bush') return o.shape !== 'cube';
+  return !!ROUND2D[it.k];
+}
 const STAIRS = {stairs:'Gerade Treppe', stairsL:'L-Treppe (¼ gewendelt)', spiral:'Wendeltreppe'};
 const isStair = it => !!STAIRS[it?.k];
 
@@ -1011,7 +1099,7 @@ function renderPlan() {
   for (const it of items) {
     const on = sel && sel.id === it.id, dark = lum(it.mat.c) < .5;
     h += `<g transform="translate(${it.x} ${it.y}) rotate(${it.rot})">
-      <rect data-t="item" data-id="${it.id}" x="${-it.w/2}" y="${-it.d/2}" width="${it.w}" height="${it.d}" rx="${(it.k === 'rug' || it.k === 'pond') && it.opts?.round !== false && (it.k === 'pond' || it.opts?.round) || (ROUND2D[it.k] && it.k !== 'pond') ? Math.min(it.w, it.d)/2 : 2}" fill="${fillFor(it.mat)}" fill-opacity="${it.k === 'rug' ? .75 : ROUND2D[it.k] && it.k !== 'pond' ? .8 : .95}" stroke="${on ? 'var(--sel)' : '#0007'}" stroke-width="${(on ? 3 : 1)*px}"/>
+      <rect data-t="item" data-id="${it.id}" x="${-it.w/2}" y="${-it.d/2}" width="${it.w}" height="${it.d}" rx="${round2D(it) ? Math.min(it.w, it.d)/2 : 2}" fill="${fillFor((it.k === 'pool' || it.k === 'whirlpool') && it.mat2 ? it.mat2 : it.mat)}" fill-opacity="${it.k === 'rug' ? .75 : ROUND2D[it.k] && it.k !== 'pond' ? .8 : .95}" stroke="${on ? 'var(--sel)' : '#0007'}" stroke-width="${(on ? 3 : 1)*px}"/>
       ${isStair(it) ? stair2D(it, px) : `<line x1="${-it.w/2 + 2}" y1="${-it.d/2 + 2.5}" x2="${it.w/2 - 2}" y2="${-it.d/2 + 2.5}" stroke="#0006" stroke-width="${3*px}" pointer-events="none"/>`}
       <text text-anchor="middle" y="${fs*.35}" ${it.rot > 90 && it.rot <= 270 ? 'transform="rotate(180)"' : ''} font-size="${Math.min(fs, it.d/3, it.w/5)}" fill="${dark ? '#fff' : '#222'}" paint-order="stroke" stroke="${dark ? '#0008' : '#fff8'}" stroke-width="${2*px}">${esc(it.n)}</text></g>`;
   }
@@ -1457,6 +1545,7 @@ document.addEventListener('click', e => {
     case 'ext': openExt(); break;
     case 'extSet': extAct(b); break;
     case 'extTab': extTab = b.dataset.v; openExt(); break;
+    case 'extSg': { extSg = b.dataset.v; const y = $('#mbody').scrollTop; openExt(); $('#mbody').scrollTop = y; break; }
     case 'extShow': { closeModal(); extView = true; cam3 = 'orbit'; setMode('3d'); const B = plotBounds(); if (B) { O.tx = (B.x + B.w/2)/100; O.tz = (B.y + B.h/2)/100; O.r = Math.max(B.w, B.h)/100*.45 + 7; O.ph = 1.05; O.th = .9; } placeOrbit(); c3UI(); build3D(); lvlUI(); break; }
     case 'extSw': extAct(b); break;
     case 'addGarden': { const c = CAT[+b.dataset.i]; if (c) { closeModal(); addItem({...c, mat:{...c.m}}); } break; }
@@ -1491,18 +1580,30 @@ document.addEventListener('click', e => {
 });
 function addItem(c, target) {
   const g0 = floorsSorted()[0]?.id;
-  if (GARDEN[c.k] && g0 && S.cur !== g0) switchFloor(g0);
+  const isG = GARDEN[c.k] || c.g === 'Garten';
+  if (isG && g0 && S.cur !== g0) switchFloor(g0);
   const it = {id:uid(), lvl:S.cur, n:c.n, w:c.w, d:c.d, h:c.h, mat:c.mat, k:c.k || 'box', link:c.link || '', rot:0, e:c.e || 0, x:0, y:0};
   if (c.o) it.opts = structuredClone(c.o); if (c.m2) it.mat2 = {...c.m2}; if (c.flip) it.flip = true;
   if (isStair(it)) { const f = floorAbove(S.cur); if (f) it.h = Math.round(f.elev - curFloor().elev); }
-  if (GARDEN[it.k]) {
+  if (isG) {
     it.out = true;
     if (!roomAt(V.cx, V.cy)) { it.x = snap(V.cx); it.y = snap(V.cy); }
-    else { let a = 1e9, b = -1e9; for (const q of R()) for (const p of q.pts) { a = Math.min(a, p.x); b = Math.max(b, p.y); } const n = S.items.filter(x => x.out && x.lvl === S.cur).length; it.x = snap(a + 120 + (n % 4)*260); it.y = snap(b + 180 + Math.floor(n/4)*260); }
+    else {
+      // freien Platz unterhalb des Hauses suchen (keine Überlappung mit Räumen oder anderen Gartenelementen)
+      let a = 1e9, bY = -1e9, c = -1e9; for (const q of R()) for (const p of q.pts) { a = Math.min(a, p.x); c = Math.max(c, p.x); bY = Math.max(bY, p.y); }
+      const others = IT().map(o => { const t = Math.abs(Math.sin((o.rot || 0)*Math.PI/180)) > .7; return {x:o.x, y:o.y, hw:(t ? o.d : o.w)/2 + 30, hd:(t ? o.w : o.d)/2 + 30}; });
+      const free = (x, y) => !others.some(o => Math.abs(o.x - x) < o.hw + it.w/2 && Math.abs(o.y - y) < o.hd + it.d/2) && !R().some(r => r.x - 20 < x + it.w/2 && r.x + r.w + 20 > x - it.w/2 && r.y - 20 < y + it.d/2 && r.y + r.d + 20 > y - it.d/2);
+      let spot = null; const PB = plotBounds() || {x:a - 600, y:bY - 600, w:c - a + 1200, h:1200}, cx0 = (a + c)/2, cy0 = bY + 150 + it.d/2, cand = [];
+      for (let x = PB.x + it.w/2 + 20; x <= PB.x + PB.w - it.w/2 - 20; x += 50) for (let y = PB.y + it.d/2 + 20; y <= PB.y + PB.h - it.d/2 - 20; y += 50) cand.push([x, y, Math.hypot(x - cx0, (y - cy0)*1.3) + (y < bY ? 400 : 0)]);
+      cand.sort((p, q) => p[2] - q[2]);
+      for (const [x, y] of cand) if (free(x, y)) { spot = {x, y}; break; }
+      spot ||= {x:a + it.w/2, y:bY + 150 + it.d/2}; it.x = snap(spot.x); it.y = snap(spot.y);
+    }
     S.items.push(it); sel = {t:'item', id:it.id}; changed(true); toast(`${it.n} im Garten platziert – im Plan verschieben`); return;
   }
   const selO = sel && find(sel.t, sel.id);
   const r = target || (sel?.t === 'room' && selO) || (sel?.t === 'open' && roomOfOpen(sel.id)) || (sel?.t === 'item' && selO && roomAt(selO.x, selO.y)) || roomAt(V.cx, V.cy) || R()[0];
+  if (r && it.k === 'column') it.h = r.h;
   if (r) { const lp = labelPoint(r); it.x = snap(lp.x); it.y = snap(lp.y); fitInRoom(it, r, false); } else { it.x = snap(V.cx); it.y = snap(V.cy); }
   S.items.push(it); sel = {t:'item', id:it.id}; changed(true); toast(`${it.n} platziert`);
 }
@@ -1526,9 +1627,10 @@ const CCATS = [
   {k:'schlafen', n:'Schlafen', i:'🛏️', g:['Betten', 'Nachttische', 'Kleiderschränke', 'Kommoden']},
   {k:'arbeiten', n:'Arbeiten', i:'💻', g:['Schreibtische', 'Bürostühle', 'Regale']},
   {k:'essen', n:'Küche', i:'🍽️', g:['Esstische', 'Stühle', 'Küche']},
+  {k:'bad', n:'Bad & Wellness', i:'🛁', g:['Duschen', 'Badewannen', 'Whirlpools', 'Waschen & WC', 'Sauna']},
   {k:'deko', n:'Deko', i:'🪴', g:['Lampen', 'Pflanzen', 'Teppiche', 'Teppich', 'Sonstiges']},
 ];
-const NOT_FURN = {Treppen:1, Garten:1};
+const NOT_FURN = {Treppen:1, Garten:1, 'Säulen':1};
 let catSel = 'wohnen';
 /* ---- 3D-Vorschaubilder ---- */
 let thR = null; const thCache = new Map(); let thQ = [], thBusy = false;
@@ -1656,7 +1758,7 @@ function roomMini(r, eSel) {
 }
 function openParts() {
   const r = partsRoom();
-  const stairs = CAT.map((c, i) => [c, i]).filter(([c]) => c.g === 'Treppen');
+  const stairs = CAT.map((c, i) => [c, i]).filter(([c]) => c.g === 'Treppen'), cols = CAT.map((c, i) => [c, i]).filter(([c]) => c.g === 'Säulen');
   const sec = (t, kind, list) => `<div class="ghead"><b>${t}</b><small>${list.length}</small></div><div class="cards">${list.map((p, i) => `<button class="card" data-act="addPart" data-kind="${kind}" data-i="${i}" ${r ? '' : 'disabled'}><div class="th">${partSvg(kind, p)}</div><div class="tx"><b>${esc(p.n)}</b><small>${p.width || {window:120, door:85, open:100}[kind]} × ${p.height || {window:140, door:210, open:215}[kind]} cm</small></div></button>`).join('')}</div>`;
   openModal('Bauteile', `
     ${r ? `<div class="target">${roomMini(r, pTarget.edge)}<div class="tsel">
@@ -1668,7 +1770,8 @@ function openParts() {
     ${sec('🚪 Türen', 'door', PARTS_DOOR)}
     ${sec('⬜ Durchgänge', 'open', PARTS_OPEN)}
     <div class="ghead"><b>🪜 Treppen</b><small>${stairs.length}</small></div><div class="cards">${stairs.map(([c, i]) => card(c, 'addStair', `data-i="${i}"`)).join('')}</div>
-    <p class="hint" style="margin-top:10px">Treppen verbinden Etagen – die Höhe passt sich automatisch an die Etage darüber an.</p>`, 'parts');
+    <div class="ghead"><b>🏛️ Säulen &amp; Stützen</b><small>${cols.length}</small></div><div class="cards">${cols.map(([c, i]) => card(c, 'addStair', `data-i="${i}"`)).join('')}</div>
+    <p class="hint" style="margin-top:10px">Säulen bekommen automatisch die Raumhöhe. Treppen verbinden Etagen – die Höhe passt sich automatisch an die Etage darüber an.</p>`, 'parts');
   $('#mbody').querySelectorAll('.card[data-act="addStair"]').forEach(cd => { const im = cd.querySelector('img[data-th]'); if (im) im._it = catItemObj(CAT[+cd.dataset.i]); });
   thumbsLater($('#mbody'));
   $('#pRoom')?.addEventListener('change', e => { pTarget = {room:e.target.value, edge:null}; openParts(); });
@@ -3012,17 +3115,31 @@ const OPTS = {
   rug:[{k:'round', l:'Rund / oval', t:'bool', d:false}],
   stairs:[{k:'rail', l:'Geländer', t:'bool', d:true}],
   plant:[], box:[], stairsL:[], spiral:[], build:[],
-  tree:[{k:'crown', l:'Krone', t:'seg', c:{round:'Rund', tall:'Schmal & hoch', wide:'Breit'}}, {k:'fruit', l:'Mit Früchten', t:'bool', d:false}],
+  tree:[{k:'crown', l:'Krone', t:'seg', c:{round:'Rund', tall:'Schmal & hoch', wide:'Breit', weeping:'Hängend', ball:'Kugel', pine:'Kiefer'}}, {k:'fruit', l:'Mit Früchten', t:'bool', d:false}, {k:'birch', l:'Birkenrinde', t:'bool', d:false}],
   conifer:[{k:'tiers', l:'Etagen (Kegel)', t:'num', min:1, max:6, d:3}],
-  bush:[{k:'blossom', l:'Blüten', t:'bool', d:false}], hedge:[{k:'round', l:'Oben abgerundet', t:'bool', d:false}],
-  flowers:[{k:'edge', l:'Steinkante', t:'bool', d:true}], path:[], pond:[{k:'round', l:'Rund / oval', t:'bool', d:true}],
+  bush:[{k:'shape', l:'Form', t:'seg', c:{natural:'Natürlich', ball:'Kugel', cube:'Würfel'}}, {k:'blossom', l:'Blüten', t:'bool', d:false}, {k:'big', l:'Große Blütendolden', t:'bool', d:false}], hedge:[{k:'round', l:'Oben abgerundet', t:'bool', d:false}],
+  flowers:[{k:'edge', l:'Steinkante', t:'bool', d:true}, {k:'mono', l:'Nur eine Blütenfarbe', t:'bool', d:false}, {k:'dense', l:'Dicht bepflanzt', t:'bool', d:false}, {k:'big', l:'Große Blüten', t:'bool', d:false}], path:[{k:'steps', l:'Als Trittsteine', t:'bool', d:false}], pond:[{k:'round', l:'Rund / oval', t:'bool', d:true}],
   fence:[{k:'style', l:'Art', t:'seg', c:{picket:'Latten', planks:'Sichtschutz', metal:'Metallstäbe'}}],
+  palm:[{k:'fronds', l:'Wedel', t:'num', min:5, max:16, d:9}, {k:'bend', l:'Stamm geneigt', t:'bool', d:true}],
+  grass:[{k:'style', l:'Art', t:'seg', c:{grass:'Ziergras', bamboo:'Bambus', reed:'Schilf'}}, {k:'plumes', l:'Federbüsche', t:'bool', d:false}],
+  pot:[{k:'plant', l:'Pflanze', t:'seg', c:{olive:'Bäumchen', ball:'Kugel', flowers:'Blumen', cactus:'Kaktus', grass:'Gras'}}, {k:'shape', l:'Topf', t:'seg', c:{round:'Rund', square:'Eckig'}}],
+  raised:[{k:'crop', l:'Bepflanzung', t:'seg', c:{veg:'Gemüse', herbs:'Kräuter', flowers:'Blumen', empty:'Leer'}}],
+  trellis:[{k:'blossom', l:'Blüten', t:'bool', d:false}, {k:'cover', l:'Bewuchs (%)', t:'num', min:0, max:100, d:70}],
+  rock:[{k:'n', l:'Anzahl Steine', t:'num', min:1, max:9, d:4}, {k:'gravel', l:'Kiesbett', t:'bool', d:true}],
+  pool:[{k:'shape', l:'Form', t:'seg', c:{rect:'Rechteckig', oval:'Oval', round:'Rund'}}, {k:'type', l:'Art', t:'seg', c:{ground:'Eingelassen', above:'Aufstellpool'}}, {k:'edge', l:'Rand', t:'seg', c:{coping:'Beckenrand', infinity:'Infinity'}}, {k:'ladder', l:'Leiter', t:'bool', d:true}, {k:'steps', l:'Einstiegstreppe', t:'bool', d:false}, {k:'light', l:'Unterwasserlicht', t:'bool', d:true}],
+  whirlpool:[{k:'shape', l:'Form', t:'seg', c:{round:'Rund', square:'Eckig', corner:'Eck'}}, {k:'bubbles', l:'Sprudel', t:'bool', d:true}, {k:'cover', l:'Abdeckung zu', t:'bool', d:false}, {k:'steps', l:'Stufe', t:'bool', d:true}],
+  shower:[{k:'type', l:'Art', t:'seg', c:{walkin:'Walk-in', corner:'Eckdusche', niche:'Nische', steam:'Dampfdusche', garden:'Gartendusche'}}, {k:'head', l:'Brause', t:'seg', c:{rain:'Regenbrause', normal:'Handbrause'}}, {k:'tray', l:'Duschtasse', t:'seg', c:{flat:'Bodengleich', tray:'Erhöht'}}, {k:'wall', l:'Rückwand gefliest', t:'bool', d:false}, {k:'side', l:'Glas rechts statt links', t:'bool', d:false}],
+  bathtub:[{k:'type', l:'Art', t:'seg', c:{built:'Einbau', free:'Freistehend'}}, {k:'feet', l:'Füße', t:'bool', d:false}, {k:'water', l:'Mit Wasser', t:'bool', d:false}, {k:'tap', l:'Armatur', t:'seg', c:{end:'Am Ende', middle:'Mitte', floor:'Standarmatur'}}],
+  sink:[{k:'double', l:'Doppelbecken', t:'bool', d:false}, {k:'cab', l:'Unterschrank', t:'bool', d:true}, {k:'mirror', l:'Spiegel', t:'bool', d:true}, {k:'bowl', l:'Becken', t:'seg', c:{inset:'Eingelassen', top:'Aufsatz'}}],
+  toilet:[{k:'tank', l:'Spülkasten', t:'bool', d:false}],
+  sauna:[{k:'type', l:'Art', t:'seg', c:{cabin:'Kabine', glass:'Glasfront', infra:'Infrarot', barrel:'Fass'}}, {k:'benches', l:'Bankreihen', t:'num', min:1, max:3, d:2}, {k:'light', l:'Licht an', t:'bool', d:true}],
+  column:[{k:'shape', l:'Form', t:'seg', c:{round:'Rund', square:'Eckig', classic:'Klassisch'}}, {k:'base', l:'Sockel & Kapitell', t:'bool', d:false}],
 };
-const MAT2 = {table:'Beine', desk:'Beine & Schubladengriffe', chair:'Beine & Armlehnen', ochair:'Gestell', sofa:'Sitzkissen', bed:'Matratze & Polster', shelf:'Rückwand', cabinet:'Griffe & Füße', lamp:'Fuß & Stange', plant:'Topf', tv:'Fuß', stairs:'Geländer', build:'Zweitmaterial', tree:'Stamm', conifer:'Stamm', flowers:'Blüten', pond:'Wasser', bush:'Blüten'};
+const MAT2 = {table:'Beine', desk:'Beine & Schubladengriffe', chair:'Beine & Armlehnen', ochair:'Gestell', sofa:'Sitzkissen', bed:'Matratze & Polster', shelf:'Rückwand', cabinet:'Griffe & Füße', lamp:'Fuß & Stange', plant:'Topf', tv:'Fuß', stairs:'Geländer', build:'Zweitmaterial', tree:'Stamm', conifer:'Stamm', flowers:'Blüten', pond:'Wasser', bush:'Blüten', palm:'Stamm', grass:'Federbüsche', pot:'Pflanze', trellis:'Pflanze', pool:'Wasser', whirlpool:'Wasser', shower:'Armaturen', bathtub:'Innen / Füße', sink:'Becken', sauna:'Bänke'};
 function optDef(k, key) { const o = (OPTS[k] || []).find(x => x.k === key); return !o ? undefined : o.t === 'seg' ? Object.keys(o.c)[0] : o.d; }
 function defMat2(it) {
   const m = it.mat;
-  return ({ochair:{t:'plain', c:'#2b2b2b'}, sofa:m, bed:{t:'fabric', c:'#f4f2ec'}, cabinet:{t:'metal', c:'#c9ccd0'}, lamp:{t:'plain', c:'#2b2b2b'}, plant:{t:'plain', c:'#b6774f'}, tv:{t:'plain', c:'#2b2b2b'}, stairs:{t:'metal', c:'#9a9ea3'}, tree:{t:'plain', c:'#6b4a33'}, conifer:{t:'plain', c:'#5a3f2c'}, flowers:{t:'plain', c:'#d9536f'}, bush:{t:'plain', c:'#f3c6d4'}, pond:{t:'plain', c:'#3f7a9a'}})[it.k] || shade(m, .78);
+  return ({ochair:{t:'plain', c:'#2b2b2b'}, sofa:m, bed:{t:'fabric', c:'#f4f2ec'}, cabinet:{t:'metal', c:'#c9ccd0'}, lamp:{t:'plain', c:'#2b2b2b'}, plant:{t:'plain', c:'#b6774f'}, tv:{t:'plain', c:'#2b2b2b'}, stairs:{t:'metal', c:'#9a9ea3'}, tree:{t:'plain', c:'#6b4a33'}, conifer:{t:'plain', c:'#5a3f2c'}, flowers:{t:'plain', c:'#d9536f'}, bush:{t:'plain', c:'#f3c6d4'}, pond:{t:'plain', c:'#3f7a9a'}, palm:{t:'plain', c:'#8a6a48'}, grass:{t:'plain', c:'#efe6cf'}, pot:{t:'plain', c:'#4f7a3a'}, trellis:{t:'plain', c:'#3f6b35'}, pool:{t:'plain', c:'#3fb3d9'}, whirlpool:{t:'plain', c:'#5fc3e3'}, shower:{t:'metal', c:'#c9ccd0'}, bathtub:{t:'plain', c:'#ffffff'}, sink:{t:'plain', c:'#ffffff'}, sauna:{t:'wood', c:'#d9b98a'}})[it.k] || shade(m, .78);
 }
 function cyl(rt, rb, hh, mm, x, y, z, seg = 16) { const me = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, hh, seg), M(mm)); me.position.set(x, y, z); return me; }
 /* ---- Eigenbau: Möbel aus Bauteilen ---- */
@@ -3090,8 +3207,23 @@ function gardenFurn(g, it, w, d, h, m, m2, O_) {
   const leaf2 = shade(m, .82), leaf3 = shade(m, 1.12);
   switch (it.k) {
     case 'tree': {
-      const cr = O_('crown'), th = h*(cr === 'tall' ? .3 : .42), tr = clamp(Math.min(w, d)*.05, .05, .25);
-      g.add(cyl(tr*.75, tr, th + .3, m2, 0, (th + .3)/2, 0, 12));
+      const cr = O_('crown'), tr = clamp(Math.min(w, d)*.05, .05, .25);
+      if (O_('birch')) { const th2 = h*.55; g.add(cyl(tr*.6, tr*.8, th2 + .3, m2, 0, (th2 + .3)/2, 0, 12)); for (let i = 0; i < 10; i++) { const b = box(tr*1.5, .02, .01, {t:'plain', c:'#2b2b2b'}, 0, .3 + R()*th2, 0); b.rotation.y = R()*6.28; b.position.x = Math.cos(b.rotation.y)*tr*.7; b.position.z = -Math.sin(b.rotation.y)*tr*.7; g.add(b); } }
+      if (cr === 'weeping') {
+        const th = h*.35; g.add(cyl(tr*.8, tr*1.1, th + .5, m2, 0, (th + .5)/2, 0, 12));
+        g.add(sph(w*.32, (h - th)*.32, d*.32, m, 0, h - (h - th)*.32, 0));
+        const n = 44; for (let i = 0; i < n; i++) { const a = i/n*6.283 + R()*.1, rr = .3 + R()*.18, len = (h - th)*(.6 + R()*.35) + th*.4;
+          const st = box(.07, len, .07, i % 2 ? m : leaf2, Math.cos(a)*w*rr, h - (h - th)*.28 - len/2, Math.sin(a)*d*rr); st.rotation.z = Math.cos(a)*.08; st.rotation.x = -Math.sin(a)*.08; g.add(st); }
+        break;
+      }
+      if (cr === 'ball') { const th = h - Math.min(w, d); g.add(cyl(tr*.6, tr*.7, th + .2, m2, 0, (th + .2)/2, 0, 10)); g.add(sph(w/2, Math.min(w, d)/2, d/2, m, 0, th + Math.min(w, d)/2, 0)); g.add(sph(w*.3, Math.min(w, d)*.3, d*.3, leaf3, w*.12, th + Math.min(w, d)*.65, d*.1)); break; }
+      if (cr === 'pine') {
+        const th = h*.62; g.add(cyl(tr*.55, tr*.9, th + .3, m2, 0, (th + .3)/2, 0, 10));
+        for (let i = 0; i < 8; i++) { const a = R()*6.28, y = th + (h - th)*(.2 + R()*.55), k = .3 + R()*.22; g.add(sph(w*k, (h - th)*.24, d*k, i % 2 ? m : leaf2, Math.cos(a)*w*.25, y, Math.sin(a)*d*.25)); }
+        break;
+      }
+      const th = h*(cr === 'tall' ? .3 : .42);
+      if (!O_('birch')) g.add(cyl(tr*.75, tr, th + .3, m2, 0, (th + .3)/2, 0, 12));
       const ch = h - th, cw = cr === 'wide' ? 1.05 : cr === 'tall' ? .7 : .92;
       g.add(sph(w/2*cw, ch/2, d/2*cw, m, 0, th + ch/2, 0));
       for (let i = 0; i < 5; i++) { const a = R()*6.28, rr = .25 + R()*.2; g.add(sph(w*rr*cw, ch*rr, d*rr*cw, i % 2 ? leaf2 : leaf3, Math.cos(a)*w*.28*cw, th + ch*(.35 + R()*.4), Math.sin(a)*d*.28*cw)); }
@@ -3106,6 +3238,12 @@ function gardenFurn(g, it, w, d, h, m, m2, O_) {
       break;
     }
     case 'bush': {
+      const shp = O_('shape');
+      if (shp === 'ball') { g.add(sph(w/2, h/2, d/2, m, 0, h/2, 0)); break; }
+      if (shp === 'cube') { g.add(box(w, h, d, m, 0, h/2, 0)); g.add(box(w*1.01, h*.02, d*1.01, leaf2, 0, h*.5, 0)); break; }
+      if (O_('big')) { for (let i = 0; i < 4; i++) { const a = i*1.7 + R(), k = i ? .3 : 0; g.add(sph(w*(.32 + R()*.1), h*(.4 + R()*.1), d*(.32 + R()*.1), i % 2 ? leaf2 : m, Math.cos(a)*w*k*.5, h*.45, Math.sin(a)*d*k*.5)); }
+        for (let i = 0; i < 14; i++) { const a = R()*6.28, y = h*(.45 + R()*.45), rr = Math.sqrt(Math.max(.05, 1 - ((y - h*.45)/(h*.5))**2)); g.add(sph(w*.09, w*.08, w*.09, i % 3 ? m2 : shade(m2, 1.15), Math.cos(a)*w*.38*rr, y, Math.sin(a)*d*.38*rr)); }
+        break; }
       for (let i = 0; i < 4; i++) { const a = i*1.7 + R(), k = i ? .3 : 0; g.add(sph(w*(.32 + R()*.1), h*(.4 + R()*.1), d*(.32 + R()*.1), i % 2 ? leaf2 : m, Math.cos(a)*w*k*.5, h*.45, Math.sin(a)*d*k*.5)); }
       if (O_('blossom')) for (let i = 0; i < 16; i++) { const a = R()*6.28, y = h*(.3 + R()*.6); g.add(sph(.03, .03, .03, m2, Math.cos(a)*w*.42, y, Math.sin(a)*d*.42)); }
       break;
@@ -3117,12 +3255,95 @@ function gardenFurn(g, it, w, d, h, m, m2, O_) {
       const eh = Math.min(h, .2);
       if (O_('edge')) { for (const s of [-1, 1]) { g.add(box(w, eh, .06, {t:'concrete', c:'#a9a49a'}, 0, eh/2, s*(d/2 - .03))); g.add(box(.06, eh, d, {t:'concrete', c:'#a9a49a'}, s*(w/2 - .03), eh/2, 0)); } }
       g.add(box(w - .12, eh*.8, d - .12, m, 0, eh*.4, 0));
-      const n = clamp(Math.round(w*d*30), 8, 140), cols = [m2.c, shade(m2, 1.2).c, '#f2e27a', '#ffffff', '#8f5bd0'];
-      for (let i = 0; i < n; i++) { const x = (R() - .5)*(w - .2), z = (R() - .5)*(d - .2), sh = eh*.8 + R()*(Math.max(.08, h - eh*.8));
-        g.add(box(.012, sh - eh*.8, .012, {t:'plain', c:'#4f7a3a'}, x, eh*.8 + (sh - eh*.8)/2, z)); g.add(sph(.035, .03, .035, {t:'plain', c:cols[i % (R() < .6 ? 1 : 5)]}, x, sh, z)); }
+      const big = O_('big'), mono = O_('mono'), n = clamp(Math.round(w*d*(O_('dense') ? 90 : big ? 12 : 30)), 6, 220), cols = mono ? [m2.c, shade(m2, 1.15).c, shade(m2, .85).c] : [m2.c, shade(m2, 1.2).c, '#f2e27a', '#ffffff', '#8f5bd0'];
+      for (let i = 0; i < n; i++) { const x = (R() - .5)*(w - .2), z = (R() - .5)*(d - .2), sh = big ? h*(.75 + R()*.25) : eh*.8 + R()*(Math.max(.08, h - eh*.8));
+        g.add(box(big ? .025 : .012, sh - eh*.8, big ? .025 : .012, {t:'plain', c:'#4f7a3a'}, x, eh*.8 + (sh - eh*.8)/2, z));
+        if (big) { const hd = sph(.12, .03, .12, {t:'plain', c:cols[i % cols.length]}, x, sh, z); hd.rotation.x = .5; g.add(hd); g.add(sph(.05, .035, .05, {t:'plain', c:'#5a3a1c'}, x, sh + .015, z + .008)); for (const s2 of [-1, 1]) { const lf = sph(.07, .012, .035, {t:'plain', c:'#4f8a3a'}, x + s2*.06, sh*.55, z); g.add(lf); } }
+        else g.add(sph(.035, .03, .035, {t:'plain', c:cols[mono ? i % 3 : i % (R() < .6 ? 1 : 5)]}, x, sh, z)); }
       break;
     }
-    case 'path': g.add(box(w, Math.max(.005, h), d, m, 0, Math.max(.005, h)/2, 0)); break;
+    case 'path': {
+      const hh = Math.max(.005, h);
+      if (O_('steps')) { const L = Math.max(w, d), n = Math.max(1, Math.round(L/.6)), alongZ = d >= w, sz = Math.min(w, d);
+        for (let i = 0; i < n; i++) { const t = -L/2 + (i + .5)*L/n, st = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, 1, 18), M(m)); st.scale.set(sz*(.8 + R()*.15), hh, sz*(.65 + R()*.15)); st.position.set(alongZ ? (R() - .5)*.08 : t, hh/2, alongZ ? t : (R() - .5)*.08); st.rotation.y = R(); g.add(st); } }
+      else g.add(box(w, hh, d, m, 0, hh/2, 0));
+      break;
+    }
+    case 'palm': {
+      const n = clamp(Math.round(+O_('fronds') || 9), 5, 16), tr = clamp(Math.min(w, d)*.045, .05, .2), th = h*.78, segs = 8, bend = O_('bend') !== false ? Math.min(w, d)*.18 : 0;
+      let top = new THREE.Vector3();
+      for (let i = 0; i < segs; i++) { const t0 = i/segs, t1 = (i + 1)/segs, x0 = bend*t0*t0, x1 = bend*t1*t1, y0 = th*t0, y1 = th*t1, L = Math.hypot(x1 - x0, y1 - y0);
+        const c = cyl(tr*(1 - t1*.35), tr*(1 - t0*.35), L*1.02, i % 2 ? m2 : shade(m2, .88), (x0 + x1)/2, (y0 + y1)/2, 0, 10); c.rotation.z = -Math.atan2(x1 - x0, y1 - y0); g.add(c); top.set(x1, y1, 0); }
+      g.add(sph(tr*1.4, tr*1.6, tr*1.4, shade(m2, .8), top.x, top.y, 0));
+      for (let i = 0; i < n; i++) { const a = i/n*6.283 + R()*.3, len = Math.min(w, d)*(.45 + R()*.1), droop = .35 + R()*.5;
+        const fr = new THREE.Group(); fr.position.copy(top); fr.rotation.y = a;
+        let px = 0, py = 0;
+        for (let k = 0; k < 5; k++) { const ang = .35 - droop*k*.45, sl = len/5, seg = box(sl*1.08, .012, Math.min(w, d)*.13*Math.sin((k + .7)/5.4*Math.PI), k % 2 ? m : leaf2, 0, 0, 0);
+          seg.position.set(px + Math.cos(ang)*sl/2, py + Math.sin(ang)*sl/2, 0); seg.rotation.z = ang; fr.add(seg); px += Math.cos(ang)*sl; py += Math.sin(ang)*sl; }
+        g.add(fr); }
+      if (O_('fruit')) for (let i = 0; i < 5; i++) g.add(sph(.06, .07, .06, {t:'plain', c:'#6b4a2a'}, top.x + (R() - .5)*.2, top.y - .12, (R() - .5)*.2));
+      break;
+    }
+    case 'grass': {
+      const st = O_('style') || 'grass';
+      if (st === 'bamboo') {
+        const n = clamp(Math.round(w*d*30), 6, 40);
+        for (let i = 0; i < n; i++) { const x = (R() - .5)*w*.85, z = (R() - .5)*d*.85, hh = h*(.7 + R()*.3), r = .015 + R()*.012;
+          for (let k = 0; k < 6; k++) g.add(cyl(r, r, hh/6 - .01, k % 2 ? m : shade(m, .9), x, hh*(k + .5)/6, z, 6));
+          for (let k = 0; k < 4; k++) { const lf = box(.22, .006, .035, shade(m, 1.1), x + .1, hh*(.45 + k*.15), z); lf.rotation.y = R()*6.28; lf.rotation.z = -.3; g.add(lf); } }
+      } else {
+        const n = st === 'reed' ? 70 : 90;
+        for (let i = 0; i < n; i++) { const a = R()*6.28, rr = R()*.35, hh = h*(st === 'reed' ? .75 + R()*.25 : .5 + R()*.4), tilt = st === 'reed' ? R()*.12 : .15 + rr*1.2;
+          const bl = box(st === 'reed' ? .012 : .02, hh, .004, i % 3 ? m : shade(m, 1.18), 0, 0, 0); bl.geometry.translate(0, hh/2, 0); bl.position.set(Math.cos(a)*w*rr*.5, 0, Math.sin(a)*d*rr*.5); bl.rotation.set(Math.sin(a)*tilt, R()*3, -Math.cos(a)*tilt); g.add(bl);
+          if (st === 'reed' && i % 6 === 0) { const t = cyl(.02, .02, .14, {t:'plain', c:'#6b4a2a'}, bl.position.x, hh - .1, bl.position.z, 8); g.add(t); } }
+        if (O_('plumes')) for (let i = 0; i < 9; i++) { const a = R()*6.28, rr = R()*.3; const pl = sph(.07, h*.13, .07, m2, Math.cos(a)*w*rr, h*(.82 + R()*.12), Math.sin(a)*d*rr); pl.rotation.set(Math.sin(a)*.25, 0, -Math.cos(a)*.25); g.add(pl); }
+      }
+      break;
+    }
+    case 'pot': {
+      const ph = Math.min(h*.4, Math.max(.25, Math.min(w, d)*.9)), sq = O_('shape') === 'square', pl = O_('plant') || 'olive';
+      if (sq) g.add(box(w, ph, d, m, 0, ph/2, 0)); else { const c = new THREE.Mesh(new THREE.CylinderGeometry(.5, .38, 1, 24), M(m)); c.scale.set(w, ph, d); c.position.y = ph/2; g.add(c); }
+      g.add(box(w*.82, .02, d*.82, {t:'plain', c:'#4a3526'}, 0, ph - .02, 0));
+      const top = h - ph;
+      if (pl === 'olive') { g.add(cyl(.025, .035, top*.55, {t:'plain', c:'#6b5a48'}, 0, ph + top*.27, 0, 8)); for (let i = 0; i < 6; i++) { const a = R()*6.28; g.add(sph(w*.4, top*.22, d*.4, i % 2 ? m2 : shade(m2, .85), Math.cos(a)*w*.2, ph + top*(.62 + R()*.25), Math.sin(a)*d*.2)); } }
+      else if (pl === 'ball') { g.add(cyl(.02, .02, top*.3, {t:'plain', c:'#6b5a48'}, 0, ph + top*.15, 0, 6)); g.add(sph(Math.min(w, top)*.55, top*.38, Math.min(d, top)*.55, m2, 0, ph + top*.62, 0)); }
+      else if (pl === 'cactus') { g.add(cyl(w*.16, w*.18, top*.92, m2, 0, ph + top*.46, 0, 10)); g.add(sph(w*.16, w*.16, w*.16, m2, 0, ph + top*.92, 0)); for (const s2 of [-1, 1]) { const y = ph + top*(s2 < 0 ? .45 : .6); g.add(cyl(w*.07, w*.07, top*.18, m2, s2*w*.24, y, 0, 8)); g.add(box(w*.18, w*.1, w*.1, m2, s2*w*.15, y - top*.09, 0)); } }
+      else if (pl === 'grass') { for (let i = 0; i < 40; i++) { const a = R()*6.28, hh = top*(.6 + R()*.4), bl = box(.015, hh, .004, i % 3 ? m2 : shade(m2, 1.2), 0, 0, 0); bl.geometry.translate(0, hh/2, 0); bl.position.set(Math.cos(a)*w*.15, ph, Math.sin(a)*d*.15); bl.rotation.set(Math.sin(a)*.4, 0, -Math.cos(a)*.4); g.add(bl); } }
+      else { g.add(sph(w*.45, top*.35, d*.45, {t:'plain', c:'#4f7a3a'}, 0, ph + top*.3, 0)); for (let i = 0; i < 18; i++) { const a = R()*6.28, rr = R()*.38; g.add(sph(.03, .025, .03, i % 4 ? m2 : {t:'plain', c:'#ffffff'}, Math.cos(a)*w*rr, ph + top*(.45 + R()*.2), Math.sin(a)*d*rr)); } }
+      break;
+    }
+    case 'raised': {
+      const t = .04, cr = O_('crop') || 'veg';
+      for (const s2 of [-1, 1]) { g.add(box(w, h, t, m, 0, h/2, s2*(d/2 - t/2))); g.add(box(t, h, d - 2*t, m, s2*(w/2 - t/2), h/2, 0)); }
+      for (let k = 1; k < 4; k++) g.add(box(w + .004, .006, d + .004, shade(m, .8), 0, h*k/4, 0));
+      g.add(box(w - 2*t, .02, d - 2*t, {t:'plain', c:'#4a3526'}, 0, h - .05, 0));
+      if (cr !== 'empty') { const rows = Math.max(2, Math.round(d/.25)), cols = Math.max(3, Math.round(w/.22));
+        for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) { const x = -w/2 + t + (j + .5)*(w - 2*t)/cols, z = -d/2 + t + (i + .5)*(d - 2*t)/rows;
+          if (cr === 'veg') { if (i % 2) { g.add(sph(.08, .06, .08, {t:'plain', c:'#5f9a3a'}, x, h - .02, z)); } else { g.add(sph(.05, .05, .05, {t:'plain', c:j % 2 ? '#d94a2a' : '#4f8a3a'}, x, h + .02, z)); for (let q = 0; q < 3; q++) { const lf = box(.012, .14, .004, {t:'plain', c:'#4f8a3a'}, x, h + .03, z); lf.rotation.z = (q - 1)*.4; g.add(lf); } } }
+          else if (cr === 'herbs') g.add(sph(.07, .08 + R()*.05, .07, {t:'plain', c:['#5f8a4a', '#7a9a5a', '#4f7a5a'][j % 3]}, x, h + .02, z));
+          else { g.add(box(.01, .15, .01, {t:'plain', c:'#4f7a3a'}, x, h + .03, z)); g.add(sph(.03, .025, .03, {t:'plain', c:['#e85a8a', '#f2c230', '#ffffff', '#8a6fc9'][(i + j) % 4]}, x, h + .11, z)); } } }
+      break;
+    }
+    case 'trellis': {
+      const t = .03, cover = clamp(+O_('cover') || 0, 0, 100)/100;
+      for (const s2 of [-1, 1]) g.add(box(.05, h, .05, m, s2*(w/2 - .025), h/2, 0));
+      const nx = Math.max(2, Math.round(w/.2)), ny = Math.max(3, Math.round(h/.2));
+      for (let i = 1; i < nx; i++) g.add(box(.02, h, t, m, -w/2 + i*w/nx, h/2, 0));
+      for (let i = 1; i < ny; i++) g.add(box(w, .02, t, m, 0, i*h/ny, 0));
+      const nl = Math.round(60*cover*w*h);
+      for (let i = 0; i < nl; i++) { const y = Math.pow(R(), .7)*h, x = (R() - .5)*w*.95; g.add(sph(.07 + R()*.04, .06, .03, i % 3 ? m2 : shade(m2, 1.2), x, y, (R() < .5 ? -1 : 1)*.03)); }
+      if (O_('blossom')) for (let i = 0; i < Math.round(nl*.3); i++) g.add(sph(.035, .035, .035, {t:'plain', c:i % 2 ? '#d9536f' : '#f2a3b8'}, (R() - .5)*w*.9, R()*h*.95, (R() < .5 ? -1 : 1)*.06));
+      break;
+    }
+    case 'rock': {
+      const n = clamp(Math.round(+O_('n') || 4), 1, 9);
+      if (O_('gravel') !== false) { const gb = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, 1, 24), M({t:'gravel', c:'#c9c2b4'})); gb.scale.set(w, .02, d); gb.position.y = .01; g.add(gb); }
+      for (let i = 0; i < n; i++) { const sz = (i ? .45 + R()*.4 : 1)*Math.min(w, d)*.55, geo = new THREE.IcosahedronGeometry(.5, 1), pa = geo.attributes.position;
+        for (let k = 0; k < pa.count; k++) { const f = .8 + R()*.35; pa.setXYZ(k, pa.getX(k)*f, pa.getY(k)*f, pa.getZ(k)*f); } geo.computeVertexNormals();
+        const st = new THREE.Mesh(geo, M(i % 2 ? m : shade(m, .85))); st.scale.set(sz, Math.min(sz*.7, h*(i ? .6 : 1)), sz*.8); st.position.set((R() - .5)*(w - sz)*.8, st.scale.y*.4, (R() - .5)*(d - sz)*.8); st.rotation.y = R()*6; g.add(st);
+        if (i % 2) g.add(sph(.12, .08, .12, {t:'plain', c:'#5f8a3a'}, st.position.x + sz*.5, .05, st.position.z)); }
+      break;
+    }
     case 'pond': {
       const rd = O_('round'), rim = .25, wm = new THREE.MeshStandardMaterial({color:m2.c, roughness:.08, metalness:.25, transparent:true, opacity:.88});
       if (rd) {
@@ -3138,6 +3359,175 @@ function gardenFurn(g, it, w, d, h, m, m2, O_) {
       if (st === 'metal') { g.add(box(w, .04, .04, m, 0, h - .1, 0)); g.add(box(w, .04, .04, m, 0, .12, 0)); const k = Math.round(w/.12); for (let i = 0; i < k; i++) g.add(box(.018, h - .1, .018, m, -w/2 + (i + .5)*w/k, h/2 - .02, 0)); }
       else if (st === 'planks') { const k = Math.max(2, Math.round(h/.16)); for (let i = 0; i < k; i++) g.add(box(w, h/k - .015, .025, i % 2 ? shade(m, .92) : m, 0, (i + .5)*h/k, .045)); }
       else { for (const y of [h*.25, h*.72]) g.add(box(w, .07, .025, m, 0, y, -.03)); const k = Math.round(w/.13); for (let i = 0; i < k; i++) { const b = box(.08, h*.92, .02, m, -w/2 + (i + .5)*w/k, h*.46, 0); g.add(b); } }
+      break;
+    }
+  }
+}
+const waterCache = {};
+function waterMat(c, op = .82) { const k = c + op; return waterCache[k] ||= new THREE.MeshStandardMaterial({color:c, roughness:.06, metalness:.15, transparent:true, opacity:op, emissive:c, emissiveIntensity:.12, side:THREE.DoubleSide}); }
+function wetFurn(g, it, w, d, h, m, m2, O_) {
+  const R = rng(hash(it.id || 'x')), WHITE = {t:'plain', c:'#ffffff'}, sph = (rx, ry, rz, mm, x, y, z) => { const me = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 12), mm.isMaterial ? mm : M(mm)); me.scale.set(rx, ry, rz); me.position.set(x, y, z); return me; };
+  const water = (geo, c, y, op) => { const me = new THREE.Mesh(geo, waterMat(c, op)); me.position.y = y; return me; };
+  const glass = (gw, gh, x, y, z, ry = 0) => { const me = new THREE.Mesh(new THREE.BoxGeometry(gw, gh, .01), GLASS); me.position.set(x, y, z); me.rotation.y = ry; return me; };
+  switch (it.k) {
+    case 'pool': {
+      const shp = O_('shape') || 'rect', above = O_('type') === 'above', inf = O_('edge') === 'infinity', rim = above ? .06 : .3, wc = m2.c;
+      const shapeGeo = (sw, sd, hh) => shp === 'rect' ? new THREE.BoxGeometry(sw, hh, sd) : (() => { const c = new THREE.CylinderGeometry(.5, .5, 1, 48); c.scale(sw, hh, sd); return c; })();
+      if (above) {
+        const wall = new THREE.Mesh(shapeGeo(w, d, h), M(m)); wall.position.y = h/2; g.add(wall);
+        g.add(water(shapeGeo(w - .08, d - .08, .02), wc, h - .1, .9));
+        const top = new THREE.Mesh(shapeGeo(w + .04, d + .04, .05), M(shade(m, 1.2))); top.position.y = h; top.scale.set(1, 1, 1); g.add(top);
+        if (O_('ladder') !== false) { for (const s2 of [-1, 1]) { g.add(box(.04, h + .4, .04, CHROME, s2*.22, (h + .4)/2, d/2 + .3)); } for (let k = 1; k < 4; k++) g.add(box(.48, .03, .12, CHROME, 0, k*h/4, d/2 + .3)); }
+      } else {
+        // eingelassen: Beckenrand + Wasserfläche knapp unter Boden-Niveau, Becken-Innenwand angedeutet
+        const cp = new THREE.Mesh(shapeGeo(w, d, Math.max(.03, h*.25)), M(m)); cp.position.y = Math.max(.03, h*.25)/2; g.add(cp);
+        const inner = new THREE.Mesh(shapeGeo(w - rim*2, d - rim*2, .02), M({t:'tiles', c:'#9fd6e6'})); inner.position.y = Math.max(.03, h*.25) + .002; g.add(inner);
+        const wat = water(shapeGeo(w - rim*2, d - rim*2, .02), wc, Math.max(.03, h*.25) + .02, .78); g.add(wat);
+        if (shp === 'rect') { const lane = box(.15, .004, d - rim*2 - .6, {t:'plain', c:'#2f6f9a'}, 0, Math.max(.03, h*.25) + .006, 0); g.add(lane); }
+        if (inf) { const ov = box(w + .04, Math.max(.03, h*.25) + .02, .12, {t:'tiles', c:shade(m, .8).c}, 0, (Math.max(.03, h*.25) + .02)/2, d/2 + .04); g.add(ov); g.add(water(new THREE.BoxGeometry(w - .1, .01, .14), wc, Math.max(.03, h*.25) + .025, .7)); }
+        if (O_('ladder') !== false) { const lx = shp === 'rect' ? w/2 - rim - .5 : 0, lz = -(d/2 - rim) + .02; for (const s2 of [-1, 1]) { const rl = new THREE.Mesh(new THREE.TorusGeometry(.18, .02, 8, 16, Math.PI), M(CHROME)); rl.position.set(lx + s2*.25, Math.max(.03, h*.25) + .02, lz - .02); rl.rotation.y = Math.PI/2; g.add(rl); } }
+        if (O_('steps') && shp === 'rect') for (let k = 0; k < 3; k++) g.add(box(1.2 - k*.0, .02, .35, {t:'plain', c:'#e8f4f8'}, -w/2 + rim + .6, Math.max(.03, h*.25) + .012, -d/2 + rim + .18 + k*.36));
+        if (O_('light') !== false) for (const s2 of [-1, 1]) g.add(sph(.08, .02, .08, new THREE.MeshStandardMaterial({color:'#ffffff', emissive:'#bff2ff', emissiveIntensity:1}), s2*(w/2 - rim)*.6, Math.max(.03, h*.25) + .012, 0));
+      }
+      break;
+    }
+    case 'whirlpool': {
+      const shp = O_('shape') || 'round', wc = m2.c, rim = .12, cover = O_('cover');
+      if (shp === 'round') {
+        const outer = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, 1, 40), M(m)); outer.scale.set(w, h, d); outer.position.y = h/2; g.add(outer);
+        if (m.t === 'wood') for (const y of [.15, h - .15]) { const band = new THREE.Mesh(new THREE.CylinderGeometry(.505, .505, 1, 40, 1, true), M({t:'metal', c:'#3b3f45'})); band.scale.set(w, .05, d); band.position.y = y; g.add(band); }
+        const top = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, 1, 40), M(shade(m, 1.15))); top.scale.set(w + .02, .04, d + .02); top.position.y = h; g.add(top);
+        if (!cover) { const wt = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, 1, 40), waterMat(wc, .9)); wt.scale.set(w - rim*2, .02, d - rim*2); wt.position.y = h + .012; g.add(wt); }
+        else { const cv = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, 1, 40), M({t:'plain', c:'#4a4a48'})); cv.scale.set(w + .04, .1, d + .04); cv.position.y = h + .07; g.add(cv); }
+      } else if (shp === 'corner') {
+        const sh2 = new THREE.Shape(); sh2.moveTo(-w/2, -d/2); sh2.lineTo(w/2, -d/2); sh2.lineTo(w/2, -d/2 + d*.35); sh2.absarc(-w/2 + .001, -d/2 + .001, Math.min(w, d)*.999, 0, Math.PI/2, false); sh2.lineTo(-w/2, -d/2);
+        const ex = new THREE.Mesh(new THREE.ExtrudeGeometry(sh2, {depth:h, bevelEnabled:false}).rotateX(Math.PI/2), M(m)); ex.position.y = h; g.add(ex);
+        if (!cover) { const ws = new THREE.Shape(); ws.moveTo(-w/2 + rim, -d/2 + rim); ws.absarc(-w/2 + rim, -d/2 + rim, Math.min(w, d) - rim*2.4, 0, Math.PI/2, false); ws.lineTo(-w/2 + rim, -d/2 + rim); const wt = new THREE.Mesh(new THREE.ShapeGeometry(ws).rotateX(Math.PI/2), waterMat(wc, .9)); wt.position.y = h + .01; g.add(wt); }
+      } else {
+        g.add(box(w, h, d, m, 0, h/2, 0)); g.add(box(w + .03, .05, d + .03, shade(m, 1.2), 0, h, 0));
+        if (!cover) g.add(water(new THREE.BoxGeometry(w - rim*2, .02, d - rim*2), wc, h + .015, .9));
+        else g.add(box(w + .04, .1, d + .04, {t:'plain', c:'#4a4a48'}, 0, h + .07, 0));
+      }
+      if (!cover && O_('bubbles') !== false) { const n = Math.round(w*d*30);
+        for (let i = 0; i < n; i++) { let x, z;
+          if (shp === 'round') { const a = R()*6.28, rr = Math.sqrt(R())*.44; x = Math.cos(a)*(w - rim*2)*rr*1.0; z = Math.sin(a)*(d - rim*2)*rr; }
+          else if (shp === 'corner') { const a = R()*Math.PI/2, rr = Math.sqrt(R())*(Math.min(w, d) - rim*2.6); x = -w/2 + rim + Math.cos(a)*rr; z = -d/2 + rim + Math.sin(a)*rr; }
+          else { x = (R() - .5)*(w - rim*2 - .06); z = (R() - .5)*(d - rim*2 - .06); }
+          g.add(sph(.02 + R()*.02, .01, .02 + R()*.02, WHITE, x, h + .03, z)); } }
+      if (O_('steps') !== false && shp !== 'corner') g.add(box(Math.min(.9, w*.5), h*.45, .35, shade(m, .9), 0, h*.225, d/2 + .18));
+      break;
+    }
+    case 'shower': {
+      const ty = O_('type') || 'walkin', rain = (O_('head') || (ty === 'walkin' || ty === 'steam' ? 'rain' : 'normal')) === 'rain', side = O_('side') ? 1 : -1, trayH = O_('tray') === 'tray' ? .06 : .015;
+      if (ty === 'garden') {
+        g.add(box(Math.min(w, d)*.9, .04, Math.min(w, d)*.9, {t:'wood', c:'#9a6a40'}, 0, .02, 0)); g.add(cyl(.025, .025, h, m, 0, h/2, -d/2 + .08, 10));
+        const arm = box(.03, .03, .35, m, 0, h - .03, -d/2 + .25); g.add(arm); g.add(cyl(.12, .1, .03, m, 0, h - .06, -d/2 + .42, 18)); g.add(box(.08, .08, .06, m, 0, 1.05, -d/2 + .12)); break;
+      }
+      g.add(box(w, trayH, d, m, 0, trayH/2, 0));
+      g.add(box(.2, .004, .2, m2, 0, trayH + .002, 0));
+      if (O_('wall') || ty === 'steam' || ty === 'niche') g.add(box(w, h, .03, m, 0, h/2, -d/2 + .015));
+      const fr = (gw, gh, x, y, z, ry = 0) => { const b = box(gw, .02, .02, m2, x, y, z); b.rotation.y = ry; return b; };
+      if (ty === 'walkin') { const gw = Math.min(d*.9, 1.1), gp = new THREE.Mesh(new THREE.BoxGeometry(.01, h - .1, gw), GLASS); gp.position.set(side*(w/2 - .01), trayH + (h - .1)/2, d/2 - gw/2); g.add(gp);
+        g.add(box(.02, .02, gw, m2, side*(w/2 - .01), h - .05, d/2 - gw/2)); g.add(box(.015, .015, d - gw, m2, side*(w/2 - .01), h - .05, -d/2 + (d - gw)/2)); }
+      else if (ty === 'corner') { g.add(glass(w - .02, h - .1, 0, trayH + (h - .1)/2, d/2 - .01)); const sg = new THREE.Mesh(new THREE.BoxGeometry(.01, h - .1, d - .02), GLASS); sg.position.set(side*(w/2 - .01), trayH + (h - .1)/2, 0); g.add(sg);
+        g.add(box(w, .025, .025, m2, 0, h - .05, d/2 - .01)); g.add(box(.025, .025, d, m2, side*(w/2 - .01), h - .05, 0)); g.add(box(.02, .25, .02, m2, -side*w*.1, 1.05, d/2 + .01)); }
+      else { g.add(glass(w - .02, h - .1, 0, trayH + (h - .1)/2, d/2 - .01)); g.add(box(w, .025, .025, m2, 0, h - .05, d/2 - .01)); g.add(box(.02, .3, .02, m2, w*.3, 1.05, d/2 + .01));
+        if (ty === 'steam') { g.add(box(w, .03, d, m, 0, h - .015, 0)); for (const s2 of [-1, 1]) { const sw2 = new THREE.Mesh(new THREE.BoxGeometry(.01, h - .1, d - .02), GLASS); sw2.position.set(s2*(w/2 - .01), trayH + (h - .1)/2, 0); g.add(sw2); } g.add(box(w*.6, .04, .3, m, 0, .45, -d/2 + .18)); } }
+      // Armaturen
+      const zb = -d/2 + .05;
+      g.add(box(.04, h*.55, .02, m2, rain ? 0 : -w*.25, h*.55, zb));
+      if (rain) { g.add(box(.025, .025, .38, m2, 0, h - .12, zb + .18)); const hd = new THREE.Mesh(new THREE.BoxGeometry(.3, .015, .3), M(m2)); hd.position.set(0, h - .14, zb + .33); g.add(hd); }
+      else { g.add(cyl(.04, .03, .05, m2, -w*.25, h*.82, zb + .05, 14)); }
+      g.add(box(.14, .08, .04, m2, rain ? 0 : -w*.25, 1.05, zb + .01));
+      g.add(box(.25, .03, .1, m2, w*.3, 1.3, zb + .04));
+      break;
+    }
+    case 'bathtub': {
+      const free = O_('type') === 'free', tap = O_('tap') || (free ? 'floor' : 'end');
+      if (free) {
+        const prof = [[0, .06], [.42, .06], [.48, h*.4], [.5, h], [.47, h], [.44, h*.45], [.38, .14], [0, .14]].map(([r, y]) => new THREE.Vector2(r, y));
+        const tub = new THREE.Mesh(new THREE.LatheGeometry(prof, 48), M(m)); tub.scale.set(w, 1, d); g.add(tub);
+        const inner = new THREE.Mesh(new THREE.LatheGeometry([[0, .141], [.375, .141], [.435, h*.45], [.465, h - .005]].map(([r, y]) => new THREE.Vector2(r, y)), 48), M(m2.t === 'metal' ? WHITE : m2)); inner.scale.set(w, 1, d); inner.material = M(WHITE); g.add(inner);
+        if (O_('feet')) for (const sx of [-1, 1]) for (const sz of [-1, 1]) g.add(sph(.045, .07, .045, m2, sx*w*.36, .05, sz*d*.3));
+        else { const pl = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, 1, 40), M(m)); pl.scale.set(w*.8, .06, d*.7); pl.position.y = .03; g.add(pl); }
+      } else {
+        const t = .1;
+        for (const s2 of [-1, 1]) { g.add(box(w, h, t, m, 0, h/2, s2*(d/2 - t/2))); g.add(box(t, h, d - 2*t, m, s2*(w/2 - t/2), h/2, 0)); }
+        g.add(box(w - 2*t, .12, d - 2*t, WHITE, 0, .06, 0));
+        const basin = new THREE.Mesh(new THREE.BoxGeometry(w - 2*t, h - .14, d - 2*t), new THREE.MeshStandardMaterial({color:'#ffffff', roughness:.25, side:THREE.BackSide})); basin.position.y = .12 + (h - .14)/2; g.add(basin);
+        const rimM = WHITE; for (const s2 of [-1, 1]) { g.add(box(w, .02, t, rimM, 0, h + .01, s2*(d/2 - t/2))); g.add(box(t, .02, d - 2*t, rimM, s2*(w/2 - t/2), h + .01, 0)); }
+      }
+      if (O_('water')) { const wt = free ? (() => { const c = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, 1, 40), waterMat('#a8dcef', .6)); c.scale.set(w*.88, .01, d*.84); return c; })() : new THREE.Mesh(new THREE.BoxGeometry(w - .2, .01, d - .2), waterMat('#a8dcef', .6)); wt.position.y = h - .12; g.add(wt);
+        for (let i = 0; i < 25; i++) g.add(sph(.03 + R()*.03, .02, .03 + R()*.03, WHITE, (R() - .5)*w*.6, h - .11, (R() - .5)*d*.5)); }
+      const tm = free ? m2 : (m2.t === 'metal' ? m2 : CHROME);
+      if (tap === 'floor') { g.add(cyl(.018, .018, h + .2, tm, w/2 + .12, (h + .2)/2, 0, 10)); const sp = box(.2, .025, .025, tm, w/2 + .03, h + .18, 0); g.add(sp); }
+      else { const tx = tap === 'middle' ? 0 : w/2 - .1, tz = tap === 'middle' ? -d/2 + .05 : 0; g.add(cyl(.02, .02, .1, tm, tx, h + .05, tz, 10)); g.add(box(tap === 'middle' ? .025 : .15, .025, tap === 'middle' ? .15 : .025, tm, tap === 'middle' ? tx : tx - .07, h + .1, tap === 'middle' ? tz + .07 : tz)); }
+      break;
+    }
+    case 'sink': {
+      const dbl = O_('double'), cab = O_('cab') !== false, top = O_('bowl') === 'top', bowls = dbl ? [-w/4, w/4] : [0];
+      if (cab) { g.add(box(w, h - .14, d, m, 0, .14 + (h - .14)/2, 0)); g.add(box(w - .01, .002, .002, shade(m, .7), 0, .14 + (h - .14)/2, d/2 + .001)); for (const bx of bowls) g.add(box(Math.min(.3, w*.35), .015, .02, CHROME, bx, h - .2, d/2 + .01)); }
+      else { g.add(box(.06, h - .05, .06, {t:'metal', c:'#c9ccd0'}, 0, (h - .05)/2, -d/2 + .05)); }
+      g.add(box(w, .04, d, top ? m : m2, 0, h - .02, 0));
+      for (const bx of bowls) {
+        if (top) { const bw = new THREE.Mesh(new THREE.CylinderGeometry(.5, .4, 1, 32), M(m2)); bw.scale.set(Math.min(.45, w*.4), .14, Math.min(.36, d*.75)); bw.position.set(bx, h + .07, .02); g.add(bw); const bi = new THREE.Mesh(new THREE.CylinderGeometry(.46, .36, 1, 32), M({t:'plain', c:'#e8e8e6'})); bi.scale.set(Math.min(.45, w*.4), .002, Math.min(.36, d*.75)); bi.position.set(bx, h + .141, .02); g.add(bi); }
+        else { const bi = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, 1, 32), M({t:'plain', c:'#e6e6e4'})); bi.scale.set(Math.min(.42, w*.38), .004, Math.min(.32, d*.65)); bi.position.set(bx, h + .002, .03); g.add(bi); }
+        g.add(cyl(.015, .015, .18, CHROME, bx, h + .09 + (top ? .08 : 0), -d/2 + .07, 10)); g.add(box(.025, .02, .14, CHROME, bx, h + .17 + (top ? .08 : 0), -d/2 + .13));
+      }
+      if (O_('mirror') !== false) { const mw = dbl ? w*.9 : Math.min(w, .8), mh = .75; g.add(box(mw + .04, mh + .04, .02, m, 0, h + .35 + mh/2, -d/2 + .01)); const mi = new THREE.Mesh(new THREE.BoxGeometry(mw, mh, .005), new THREE.MeshStandardMaterial({color:'#dfe9ee', metalness:.9, roughness:.05})); mi.position.set(0, h + .35 + mh/2, -d/2 + .025); g.add(mi); g.add(box(mw*.7, .03, .03, {t:'plain', c:'#fff8e6'}, 0, h + .35 + mh + .05, -d/2 + .04)); }
+      break;
+    }
+    case 'toilet': {
+      const tank = O_('tank'), bh = Math.min(h, .42), seatY = tank ? bh : Math.max(.32, h - .02);
+      const bowl = new THREE.Mesh(new THREE.SphereGeometry(.5, 24, 14, 0, Math.PI*2, 0, Math.PI/2), M(m)); bowl.scale.set(w, -.22, d*.75); bowl.position.set(0, seatY - .04, d*.08); g.add(bowl);
+      if (tank) { g.add(cyl(w*.28, w*.32, seatY - .1, m, 0, (seatY - .1)/2, 0, 18)); g.add(box(w*.95, h - seatY - .05, .18, m, 0, seatY + (h - seatY - .05)/2 + .05, -d/2 + .09)); g.add(box(.05, .02, .02, CHROME, w*.3, h - .03, -d/2 + .19)); }
+      else { g.add(box(.5, .7, .03, m, 0, .35 + .4, -d/2 + .015)); g.add(box(.2, .14, .01, {t:'plain', c:'#d9d9d6'}, 0, 1.0, -d/2 + .035)); g.add(box(w*.6, .3, .2, m, 0, seatY - .12, -d/2 + .1)); }
+      const seat = new THREE.Mesh(new THREE.TorusGeometry(.5, .08, 8, 28), M(m)); seat.rotation.x = Math.PI/2; seat.scale.set(w*.95, d*.72, 1); seat.position.set(0, seatY, d*.08); g.add(seat);
+      g.add(box(w*.95, .015, d*.12, m, 0, seatY + .01, -d*.28));
+      break;
+    }
+    case 'sauna': {
+      const ty = O_('type') || 'cabin', nb = clamp(Math.round(+O_('benches') || 2), 1, 3), lit = O_('light') !== false;
+      if (ty === 'barrel') {
+        const r = Math.min(d, h)/2;
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 32, 1, true), dbl(m)); body.scale.set(r, w - .1, r); body.rotation.z = Math.PI/2; body.position.y = r; g.add(body);
+        for (const s2 of [-1, 1]) { const end = new THREE.Mesh(new THREE.CircleGeometry(r, 32), M(shade(m, .9))); end.position.set(s2*(w/2 - .05), r, 0); end.rotation.y = s2*Math.PI/2; g.add(end); }
+        for (const x of [-w/2 + .25, w/2 - .25]) { const hoop = new THREE.Mesh(new THREE.TorusGeometry(r + .01, .015, 6, 32), M({t:'metal', c:'#3b3f45'})); hoop.rotation.y = Math.PI/2; hoop.position.set(x, r, 0); g.add(hoop); }
+        const dg = new THREE.Mesh(new THREE.CircleGeometry(r*.75, 32, 0, Math.PI), GLASS); dg.position.set(w/2 - .04, r*.6, 0); dg.rotation.y = Math.PI/2; g.add(dg);
+        for (const s2 of [-1, 1]) g.add(box(w - .3, .04, .4, m2, 0, r*.7, s2*r*.45));
+        g.add(cyl(.05, .05, .5, {t:'metal', c:'#2b2b2b'}, -w/2 + .35, r*2 + .15, 0, 10));
+        for (const s2 of [-1, 1]) g.add(box(.12, .14, d*.9, shade(m, .8), s2*(w/2 - .5), .07, 0));
+        break;
+      }
+      const t = .06, front = ty === 'glass' ? 'glass' : 'door';
+      g.add(box(w, h, t, m, 0, h/2, -d/2 + t/2));
+      for (const s2 of [-1, 1]) g.add(box(t, h, d - t, m, s2*(w/2 - t/2), h/2, t/2));
+      g.add(box(w, t, d, m, 0, h - t/2, 0));
+      g.add(box(w - 2*t, .02, d - t, shade(m2, .9), 0, .01, t/2));
+      if (front === 'glass') { g.add(glass(w - 2*t, h - t, 0, (h - t)/2, d/2 - .01)); for (const x of [-w/6, w/6]) g.add(box(.03, h - t, .03, m, x, (h - t)/2, d/2 - .01)); }
+      else { const dw = Math.min(.7, w*.4); g.add(box(w - 2*t - dw, h - t, t, m, -dw/2, (h - t)/2, d/2 - t/2)); g.add(glass(dw, h - t - .05, (w - 2*t)/2 - dw/2, (h - t)/2, d/2 - .01)); g.add(box(.03, .35, .03, m2, (w - 2*t)/2 - dw + .08, 1.05, d/2 + .03));
+        if (ty !== 'infra') { const win = new THREE.Mesh(new THREE.BoxGeometry(.4, .5, .02), GLASS); win.position.set(-dw/2 - .3, 1.4, d/2 - t/2); g.add(win); } }
+      const iw = w - 2*t, idp = d - 2*t;
+      if (ty === 'infra') { g.add(box(iw, .05, idp*.5, m2, 0, .45, -idp*.25)); g.add(box(iw, .45, .04, m2, 0, .7, -d/2 + t + .03)); for (const x of [-iw/3, 0, iw/3]) g.add(box(.25, .9, .02, {t:'plain', c:lit ? '#e06a3a' : '#3a2a20'}, x, 1.2, -d/2 + t + .012)); }
+      else {
+        const bd = Math.min(.55, idp/(nb + .6));
+        for (let k = 0; k < nb; k++) { const y = .45 + k*.42, z = -d/2 + t + bd/2 + (nb - 1 - k)*bd;
+          g.add(box(iw, .04, bd, m2, 0, y, z)); g.add(box(iw, y - .02, .02, shade(m2, .85), 0, (y - .02)/2, z + bd/2 - .01));
+          for (let q = 1; q < 5; q++) g.add(box(.003, .041, bd, shade(m2, .8), -iw/2 + q*iw/5, y, z)); }
+        g.add(box(.4, .7, .35, {t:'metal', c:'#2c2d30'}, iw/2 - .25, .35, d/2 - t - .5));
+        for (let i = 0; i < 12; i++) g.add(sph(.05, .035, .05, {t:'concrete', c:i % 2 ? '#6b6864' : '#8e8c88'}, iw/2 - .25 + (R() - .5)*.25, .73, d/2 - t - .5 + (R() - .5)*.2));
+        g.add(cyl(.12, .1, .2, {t:'wood', c:'#9a6a40'}, -iw/2 + .25, .1, d/2 - t - .3, 14));
+      }
+      if (lit) { const lp = box(iw*.8, .02, .02, {t:'plain', c:'#ffd9a0'}, 0, h - t - .05, -d/2 + t + .03); lp.material = new THREE.MeshStandardMaterial({color:'#ffe2b0', emissive:'#ffb347', emissiveIntensity:1}); g.add(lp); }
+      break;
+    }
+    case 'column': {
+      const shp = O_('shape') || 'round', base = O_('base') || shp === 'classic', bh = base ? Math.min(.18, h*.08) : 0;
+      if (base) { g.add(box(w*1.25, bh, d*1.25, m, 0, bh/2, 0)); g.add(box(w*1.25, bh, d*1.25, m, 0, h - bh/2, 0)); if (shp === 'classic') { g.add(cyl(w*.56, w*.6, bh*.6, m, 0, bh + bh*.3, 0, 28)); g.add(cyl(w*.6, w*.56, bh*.6, m, 0, h - bh - bh*.3, 0, 28)); } }
+      const sh = h - 2*bh - (shp === 'classic' ? bh*1.2 : 0), y0 = bh + (shp === 'classic' ? bh*.6 : 0);
+      if (shp === 'square') g.add(box(w, sh, d, m, 0, y0 + sh/2, 0));
+      else { const c = new THREE.Mesh(new THREE.CylinderGeometry(.5*(shp === 'classic' ? .88 : 1), .5, 1, shp === 'classic' ? 20 : 28), M(m)); c.scale.set(w, sh, d); c.position.y = y0 + sh/2; g.add(c);
+        if (shp === 'classic') for (let i = 0; i < 20; i++) { const a = i/20*6.283, fl = box(.012, sh*.96, .012, shade(m, .8), Math.cos(a)*w*.47, y0 + sh/2, Math.sin(a)*d*.47); g.add(fl); } }
       break;
     }
   }
@@ -3279,7 +3669,9 @@ function furn(it) {
       const shd = new THREE.Mesh(geo, lm); shd.position.y = h - (shp === 'ball' ? sr*.85 : .16); g.add(shd);
       break;
     }
-    case 'tree': case 'conifer': case 'bush': case 'hedge': case 'flowers': case 'path': case 'pond': case 'fence': gardenFurn(g, it, w, d, h, m, m2, O_); break;
+    case 'tree': case 'conifer': case 'bush': case 'hedge': case 'flowers': case 'path': case 'pond': case 'fence':
+    case 'palm': case 'grass': case 'pot': case 'raised': case 'trellis': case 'rock': gardenFurn(g, it, w, d, h, m, m2, O_); break;
+    case 'pool': case 'whirlpool': case 'shower': case 'bathtub': case 'sink': case 'toilet': case 'sauna': case 'column': wetFurn(g, it, w, d, h, m, m2, O_); break;
     case 'build': {
       const {g:inner, bb} = partGroup(it);
       if (!bb.isEmpty()) {
@@ -3706,7 +4098,7 @@ function extMat(path, label, types) {
 const extSeg = (path, choices) => `<div class="segw">${Object.entries(choices).map(([k, l]) => `<button data-act="extSet" data-path="${path}" data-v="${k}" class="${String(getP(path)) === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
 const extChk = (path, label) => `<label class="chk" style="margin:8px 0"><input type="checkbox" data-ext="${path}" ${getP(path) ? 'checked' : ''}> ${label}</label>`;
 const extNum = (path, label, min, max, step = 1) => `<label>${label}<input type="number" min="${min}" max="${max}" step="${step}" data-ext="${path}" value="${getP(path)}"></label>`;
-let extTab = 'roof';
+let extTab = 'roof', extSg = 'Bäume';
 function openExt(tab) {
   if (tab) extTab = tab;
   const X = S.ext, tabs = {roof:'🏠 Dach', facade:'🧱 Fassade', win:'🪟 Fenster', door:'🚪 Haustür', garden:'🌳 Garten'};
@@ -3747,12 +4139,15 @@ function openExt(tab) {
         ${extMat('garden.ground', 'Boden', ['grass', 'gravel', 'paving', 'concrete', 'plain'])}
         <div class="sub">Grundstücksgrenze</div>${extSeg('garden.fence', {none:'Offen', wood:'Holzzaun', metal:'Metallzaun', hedge:'Hecke'})}
         ${X.garden.fence === 'wood' || X.garden.fence === 'metal' ? `<label>Zaunfarbe<input type="color" data-ext="garden.fenceC" value="${X.garden.fenceC}"></label>` : ''}` : ''}
-      <div class="sub" style="margin-top:12px">Hinzufügen – danach im Plan verschieben &amp; drehen</div>
-      <div class="cat">${gi.map(([c, i]) => `<button data-act="addGarden" data-i="${i}">${esc(c.n)}<small>${c.w} × ${c.d} cm</small></button>`).join('')}</div>
+      <div class="sub" style="margin-top:14px">Hinzufügen – danach im Plan verschieben &amp; drehen</div>
+      <div class="chips" style="margin-bottom:4px">${[...new Set(gi.map(([c]) => c.sg))].map(sg => `<button data-act="extSg" data-v="${esc(sg)}" class="${sg === extSg ? 'pri' : ''}">${esc(sg)}</button>`).join('')}</div>
+      <div class="cards" id="gcards">${gi.filter(([c]) => c.sg === extSg).map(([c, i]) => card(c, 'addGarden', `data-i="${i}"`)).join('')}</div>
       <p class="hint">Gartenelemente sind frei platzierbar und lassen sich in der Werkstatt (🛠) anpassen, z. B. Baumkrone, Früchte, Zaunart.</p>`;
   }
   openModal('🏡 Außenbereich', `<div class="segw" style="margin-bottom:10px">${Object.entries(tabs).map(([k, l]) => `<button data-act="extTab" data-v="${k}" class="${k === extTab ? 'on' : ''}">${l}</button>`).join('')}</div>${body}
     <div class="actions"><button class="pri" data-act="extShow">🏡 Haus von außen in 3D ansehen</button></div>`, 'ext');
+  $('#mbody').querySelectorAll('.card[data-act="addGarden"]').forEach(cd => { const im = cd.querySelector('img[data-th]'); if (im) im._it = catItemObj(CAT[+cd.dataset.i]); });
+  thumbsLater($('#mbody'));
 }
 function extChanged(re) { save(); if (mode !== '2d') build3D(); else renderPlan(); if (re) { const y = $('#mbody').scrollTop; openExt(); $('#mbody').scrollTop = y; } }
 function extAct(b) {
