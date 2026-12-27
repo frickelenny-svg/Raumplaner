@@ -132,7 +132,7 @@ textarea{width:100%;height:150px;font:12px ui-monospace,monospace;border:1px sol
 .detrow{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;align-items:center}
 .chk{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--ink)}
 .chk input{width:auto;margin:0}
-.shopview{position:relative;height:240px;border-radius:12px;overflow:hidden;background:linear-gradient(#f4f1eb,#e2ddd4);margin-bottom:8px}
+.shopview{position:sticky;top:0;z-index:3;box-shadow:0 6px 10px -8px #0005;height:230px;border-radius:12px;overflow:hidden;background:linear-gradient(#f4f1eb,#e2ddd4);margin-bottom:8px}
 .shopview canvas{width:100%;height:100%;display:block;touch-action:none}
 .shopview .hint{position:absolute;bottom:6px;right:10px;margin:0;font-size:11px}
 .segw{display:flex;flex-wrap:wrap;gap:6px}
@@ -1117,7 +1117,7 @@ function renderProps() {
   } else {
     P.innerHTML = `<input class="name" data-k="n" value="${esc(o.n)}">
       <div class="g3">${num('w', 'Breite', o.w)}${num('d', 'Tiefe', o.d)}${num('h', 'Höhe', o.h)}</div>
-      <div class="g2"><label>Form<select data-k="k">${opts(isStair(o) ? STAIRS : KINDS, o.k)}</select></label>${isStair(o) ? (S.floors.length > 1 ? `<label>Etage<select id="iLvl">${floorsSorted().map(f => `<option value="${f.id}" ${f.id === o.lvl ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select></label>` : '<span></span>') : num('e', 'Über Boden (cm)', o.e || 0)}</div>
+      <div class="g2">${o.k === 'build' ? '<label>Form<input value="🧩 Eigenbau" disabled></label>' : `<label>Form<select data-k="k">${opts(isStair(o) ? STAIRS : KINDS, o.k)}</select></label>`}${isStair(o) ? (S.floors.length > 1 ? `<label>Etage<select id="iLvl">${floorsSorted().map(f => `<option value="${f.id}" ${f.id === o.lvl ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select></label>` : '<span></span>') : num('e', 'Über Boden (cm)', o.e || 0)}</div>
       ${isStair(o) ? `<div class="actions" style="margin-top:0">${o.k !== 'stairs' ? `<button data-act="stFlip">⇋ ${o.flip ? 'Linksherum' : 'Rechtsherum'} – spiegeln</button>` : ''}${floorAbove(o.lvl) ? `<button data-act="stFit">↕ Höhe bis „${esc(floorAbove(o.lvl).name)}“</button>` : ''}</div>
         <p class="hint">Die Treppe beginnt an der Vorderseite (Pfeil im Plan) und führt nach hinten hinauf.</p>` : ''}
       ${matPicker('mat', o.mat, 'Material')}
@@ -1233,7 +1233,7 @@ document.addEventListener('click', e => {
     case 'shopEdit': openShop({custom:b.dataset.id}); break;
     case 'myDel': if (b.dataset.sure) { S.custom = S.custom.filter(c => c.id !== b.dataset.id); save(); openCatalog(); } else { b.dataset.sure = 1; b.textContent = 'Löschen?'; } break;
     case 'addMy': { const c = S.custom.find(x => x.id === b.dataset.id); if (c) { addItem({...c, mat:{...c.m}}); closeModal(); } break; }
-    case 'shopOpt': case 'shopSw': case 'shopSave': case 'shopApply': case 'shopPlace': shopAct(act, b); break;
+    case 'shopOpt': case 'shopSw': case 'shopSave': case 'shopApply': case 'shopPlace': case 'shopBlank': case 'shopParts': case 'bpSel': case 'bpAdd': case 'bpDup': case 'bpMir': case 'bpDel': shopAct(act, b); break;
     case 'lvl': if (b.dataset.id === S.cur) { if (mode === '2d') openFloor(S.cur); } else switchFloor(b.dataset.id); break;
     case 'lvlAdd': openFloorAdd(); break;
     case 'lvlCreate': createFloor(b.dataset.src); break;
@@ -1270,7 +1270,7 @@ document.addEventListener('click', e => {
 });
 function addItem(c) {
   const it = {id:uid(), lvl:S.cur, n:c.n, w:c.w, d:c.d, h:c.h, mat:c.mat, k:c.k || 'box', link:c.link || '', rot:0, e:c.e || 0, x:0, y:0};
-  if (c.o) it.opts = {...c.o}; if (c.m2) it.mat2 = {...c.m2}; if (c.flip) it.flip = true;
+  if (c.o) it.opts = structuredClone(c.o); if (c.m2) it.mat2 = {...c.m2}; if (c.flip) it.flip = true;
   if (isStair(it)) { const f = floorAbove(S.cur); if (f) it.h = Math.round(f.elev - curFloor().elev); }
   const r = (sel && sel.t === 'room' && find('room', sel.id)) || roomAt(V.cx, V.cy) || R()[0];
   if (r) { const lp = labelPoint(r); it.x = snap(lp.x); it.y = snap(lp.y); fitInRoom(it, r, false); } else { it.x = snap(V.cx); it.y = snap(V.cy); }
@@ -1294,7 +1294,7 @@ function openCatalog() {
   const catHTML = q => { q = q.toLowerCase(); return groups.map(g => { const its = CAT.map((c, i) => [c, i]).filter(([c]) => c.g === g && c.n.toLowerCase().includes(q)); return its.length ? `<div class="sub">${g}</div><div class="cat">${its.map(([c, i]) => `<button data-act="addCat" data-i="${i}">${esc(c.n)}<small>${c.w} × ${c.d} × ${c.h} cm</small></button>`).join('')}</div>` : ''; }).join(''); };
   const myHTML = q => { const L = (S.custom || []).filter(c => c.n.toLowerCase().includes(q.toLowerCase())); return L.length ? `<div class="sub">Meine Möbel</div><div class="cat">${L.map(c => `<div class="mycard"><button data-act="addMy" data-id="${c.id}">${esc(c.n)}<small>${c.w} × ${c.d} × ${c.h} cm</small></button><div class="myacts"><button data-act="shopEdit" data-id="${c.id}" aria-label="bearbeiten">✏️</button><button data-act="myDel" data-id="${c.id}" aria-label="löschen">🗑</button></div></div>`).join('')}</div>` : ''; };
   openModal('Möbel hinzufügen', `
-    <button class="pri magic" data-act="shopNew">🛠 Möbel-Werkstatt – Möbel anpassen & speichern</button>
+    <button class="pri magic" data-act="shopNew">🛠 Möbel-Werkstatt – Möbel anpassen oder selbst bauen</button>
     <input id="q" placeholder="Suchen, z. B. KALLAX" style="margin-top:8px">
     <div id="catlist">${myHTML('')}${catHTML('')}</div>
     <p class="hint" style="margin-top:8px">Maße sind Richtwerte – mit der Produktseite abgleichen.</p>
@@ -2319,7 +2319,8 @@ function M(m) {
   const o = {roughness:ROUGH[m.t] ?? .85};
   if (m.t === 'plain' || !TEX[m.t]) o.color = m.c; else o.map = getTex(m.t, m.c);
   if (m.t === 'metal') o.metalness = .7;
-  return matCache[k] = new THREE.MeshStandardMaterial(o);
+  const mt = new THREE.MeshStandardMaterial(o); mt.userData.src = {t:m.t, c:m.c};
+  return matCache[k] = mt;
 }
 const GLASS = new THREE.MeshStandardMaterial({color:'#cfe4ef', transparent:true, opacity:.25, roughness:.05, metalness:.1, side:THREE.DoubleSide, depthWrite:false});
 const CHROME = {t:'metal', c:'#c9ccd0'};
@@ -2469,15 +2470,75 @@ const OPTS = {
   tv:[{k:'wall', l:'An der Wand (ohne Fuß)', t:'bool', d:false}],
   rug:[{k:'round', l:'Rund / oval', t:'bool', d:false}],
   stairs:[{k:'rail', l:'Geländer', t:'bool', d:true}],
-  plant:[], box:[], stairsL:[], spiral:[],
+  plant:[], box:[], stairsL:[], spiral:[], build:[],
 };
-const MAT2 = {table:'Beine', desk:'Beine & Schubladengriffe', chair:'Beine & Armlehnen', ochair:'Gestell', sofa:'Sitzkissen', bed:'Matratze & Polster', shelf:'Rückwand', cabinet:'Griffe & Füße', lamp:'Fuß & Stange', plant:'Topf', tv:'Fuß', stairs:'Geländer'};
+const MAT2 = {table:'Beine', desk:'Beine & Schubladengriffe', chair:'Beine & Armlehnen', ochair:'Gestell', sofa:'Sitzkissen', bed:'Matratze & Polster', shelf:'Rückwand', cabinet:'Griffe & Füße', lamp:'Fuß & Stange', plant:'Topf', tv:'Fuß', stairs:'Geländer', build:'Zweitmaterial'};
 function optDef(k, key) { const o = (OPTS[k] || []).find(x => x.k === key); return !o ? undefined : o.t === 'seg' ? Object.keys(o.c)[0] : o.d; }
 function defMat2(it) {
   const m = it.mat;
   return ({ochair:{t:'plain', c:'#2b2b2b'}, sofa:m, bed:{t:'fabric', c:'#f4f2ec'}, cabinet:{t:'metal', c:'#c9ccd0'}, lamp:{t:'plain', c:'#2b2b2b'}, plant:{t:'plain', c:'#b6774f'}, tv:{t:'plain', c:'#2b2b2b'}, stairs:{t:'metal', c:'#9a9ea3'}})[it.k] || shade(m, .78);
 }
 function cyl(rt, rb, hh, mm, x, y, z, seg = 16) { const me = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, hh, seg), M(mm)); me.position.set(x, y, z); return me; }
+/* ---- Eigenbau: Möbel aus Bauteilen ---- */
+const PARTS = {box:'Quader', cyl:'Zylinder', cone:'Kegel', sph:'Kugel'};
+const PICON = {box:'▭', cyl:'◯', cone:'△', sph:'●'};
+const D2R = Math.PI/180, r1 = v => Math.round(v*10)/10;
+function partMesh(p, m, m2) {
+  const mm = p.m === 2 ? m2 : p.m === 3 && p.mt ? p.mt : m;
+  const W = Math.max(.2, +p.w || 1)/100, H = Math.max(.2, +p.h || 1)/100, D = Math.max(.2, +p.d || 1)/100;
+  let me;
+  if (p.t === 'cyl' || p.t === 'cone') { me = new THREE.Mesh(new THREE.CylinderGeometry(p.t === 'cone' ? 0 : .5*clamp(p.tp ?? 100, 0, 300)/100, .5, 1, 28), M(mm)); me.scale.set(W, H, D); }
+  else if (p.t === 'sph') { me = new THREE.Mesh(new THREE.SphereGeometry(.5, 24, 16), M(mm)); me.scale.set(W, H, D); }
+  else me = new THREE.Mesh(meterUV(new THREE.BoxGeometry(W, H, D), W, H, D), M(mm));
+  me.position.set((+p.x || 0)/100, (+p.y || 0)/100 + H/2, (+p.z || 0)/100);
+  me.rotation.set((+p.rx || 0)*D2R, (+p.ry || 0)*D2R, (+p.rz || 0)*D2R);
+  me.userData.pid = p.id; return me;
+}
+function partGroup(it) {
+  const g = new THREE.Group(), m2 = it.mat2 || defMat2(it);
+  for (const p of it.opts?.parts || []) g.add(partMesh(p, it.mat, m2));
+  const bb = new THREE.Box3().setFromObject(g);
+  return {g, bb};
+}
+function partSize(it) {
+  const {g, bb} = partGroup(it); g.traverse(o => o.geometry?.dispose());
+  if (bb.isEmpty()) return;
+  const s = bb.getSize(new THREE.Vector3());
+  it.w = Math.max(1, r1(s.x*100)); it.h = Math.max(1, r1(s.y*100)); it.d = Math.max(1, r1(s.z*100));
+  return bb;
+}
+function partNorm(it) {
+  const bb = partSize(it); if (!bb) return;
+  const cx = (bb.min.x + bb.max.x)*50, cz = (bb.min.z + bb.max.z)*50, my = bb.min.y*100;
+  for (const p of it.opts.parts) { p.x = r1(p.x - cx); p.z = r1(p.z - cz); p.y = r1(p.y - my); }
+}
+function toParts(it) {
+  const g = furn({...it, k:it.k, x:0, y:0, rot:0, e:0}); g.updateMatrixWorld(true);
+  const m = it.mat, m2 = it.mat2 || defMat2(it), same = (a, b) => a && b && a.t === b.t && String(a.c).toLowerCase() === String(b.c).toLowerCase();
+  const pos = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), parts = [];
+  g.traverse(o => {
+    if (!o.isMesh || parts.length >= 150) return;
+    const gp = o.geometry.parameters || {}, ty = o.geometry.type;
+    o.matrixWorld.decompose(pos, q, sc);
+    let t = 'box', W, H, D, tp;
+    if (ty === 'BoxGeometry') { W = gp.width*sc.x; H = gp.height*sc.y; D = gp.depth*sc.z; }
+    else if (ty === 'CylinderGeometry') {
+      let rt = gp.radiusTop, rb = gp.radiusBottom;
+      if (rt > rb) { q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI)); [rt, rb] = [rb, rt]; }
+      t = rt < 1e-4 ? 'cone' : 'cyl'; tp = Math.round(rt/rb*100); W = 2*rb*Math.abs(sc.x); H = gp.height*Math.abs(sc.y); D = 2*rb*Math.abs(sc.z);
+    } else if (ty === 'SphereGeometry') { t = 'sph'; W = 2*gp.radius*sc.x; H = 2*gp.radius*sc.y; D = 2*gp.radius*sc.z; }
+    else { const bb = new THREE.Box3().setFromObject(o), s = bb.getSize(new THREE.Vector3()); bb.getCenter(pos); q.identity(); W = s.x; H = s.y; D = s.z; }
+    W = Math.abs(W); H = Math.abs(H); D = Math.abs(D);
+    const e = new THREE.Euler().setFromQuaternion(q, 'XYZ'), src = o.material?.userData?.src;
+    const mi = same(src, m) ? 1 : same(src, m2) ? 2 : 3;
+    const p = {id:uid(), t, w:r1(W*100), h:r1(H*100), d:r1(D*100), x:r1(pos.x*100), y:r1(pos.y*100 - H*50), z:r1(pos.z*100), rx:Math.round(e.x/D2R), ry:Math.round(e.y/D2R), rz:Math.round(e.z/D2R), m:mi};
+    if (t === 'cyl' && tp !== 100) p.tp = tp;
+    if (mi === 3) p.mt = src ? {...src} : {t:'plain', c:'#' + (o.material?.color?.getHexString?.() || 'cccccc')};
+    if (p.w > .1 && p.h > .1 && p.d > .1) parts.push(p);
+  });
+  g.traverse(o => o.geometry?.dispose());
+  return parts;
+}
 function furn(it) {
   const g = new THREE.Group(), w = it.w/100, d = it.d/100, h = Math.max(.01, it.h/100), m = it.mat, dk = shade(m, .78), m2 = it.mat2 || defMat2(it);
   const O_ = key => (it.opts && it.opts[key] !== undefined && it.opts[key] !== '') ? it.opts[key] : optDef(it.k, key);
@@ -2614,6 +2675,14 @@ function furn(it) {
       const geo = shp === 'ball' ? new THREE.SphereGeometry(sr*.85, 24, 16) : new THREE.CylinderGeometry(shp === 'cone' ? sr*.35 : sr*.75, sr, .32, 24, 1, true);
       const shd = new THREE.Mesh(geo, lm); shd.position.y = h - (shp === 'ball' ? sr*.85 : .16); g.add(shd);
       break;
+    }
+    case 'build': {
+      const {g:inner, bb} = partGroup(it);
+      if (!bb.isEmpty()) {
+        const s = bb.getSize(new THREE.Vector3()), fx = s.x > .002 ? w/s.x : 1, fy = s.y > .002 ? h/s.y : 1, fz = s.z > .002 ? d/s.z : 1;
+        inner.scale.set(fx, fy, fz); inner.position.set(-(bb.min.x + bb.max.x)/2*fx, -bb.min.y*fy, -(bb.min.z + bb.max.z)/2*fz);
+      }
+      g.add(inner); break;
     }
     default: g.add(box(w, h, d, m, 0, h/2, 0));
   }
@@ -2770,25 +2839,26 @@ function loop(t) { raf = requestAnimationFrame(loop); const dt = Math.min(.05, (
 /* ================= Möbel-Werkstatt ================= */
 let shop = null, shopRen = null, shopRaf = 0;
 const allCat = () => [...(S.custom || []).map(c => ({...c, g:'Meine Möbel'})), ...CAT];
-function catToItem(c) { return {id:uid(), lvl:S.cur, n:c.n, w:c.w, d:c.d, h:c.h, mat:{...c.m}, mat2:c.m2 ? {...c.m2} : undefined, k:c.k || 'box', opts:c.o ? {...c.o} : {}, e:c.e || 0, flip:!!c.flip, link:'', rot:0, x:0, y:0}; }
+function catToItem(c) { return {id:uid(), lvl:S.cur, n:c.n, w:c.w, d:c.d, h:c.h, mat:{...c.m}, mat2:c.m2 ? {...c.m2} : undefined, k:c.k || 'box', opts:c.o ? structuredClone(c.o) : {}, e:c.e || 0, flip:!!c.flip, link:'', rot:0, x:0, y:0}; }
 function openShop(src = {}) {
   let it, from = 'new', ref = null;
   if (src.item) { it = structuredClone(src.item); from = 'item'; ref = src.item.id; }
   else if (src.custom) { const c = S.custom.find(x => x.id === src.custom); if (!c) return; it = catToItem(c); from = 'custom'; ref = c.id; }
   else it = catToItem(CAT[src.cat ?? 1]);
   it.opts ||= {}; it.x = it.y = 0; it.rot = 0;
-  shop = {it, from, ref, th:.6};
+  if (src.blank) it = blankBuild();
+  shop = {it, from, ref, th:.6, el:.5, sel:it.opts?.parts?.[0]?.id || null};
   const groups = [...new Set(allCat().map(c => c.g))];
   openModal('🛠 Möbel-Werkstatt', `
     <div class="shopview"><canvas id="shopcv"></canvas><span class="hint">Ziehen zum Drehen</span></div>
-    ${from === 'new' ? `<label>Ausgangsmöbel<select id="shBase">${groups.map(g => `<optgroup label="${esc(g)}">${allCat().map((c, i) => [c, i]).filter(([c]) => c.g === g && !STAIRS[c.k] || (c.g === g && c.k === 'stairs')).map(([c, i]) => `<option value="${i}">${esc(c.n)}</option>`).join('')}</optgroup>`).join('')}</select></label>` : ''}
+    ${from === 'new' ? `<div class="actions" style="margin-top:0"><button data-act="shopBlank" class="pri">✨ Komplett neu bauen (aus Bauteilen)</button></div><label>… oder ein Ausgangsmöbel wählen<select id="shBase">${groups.map(g => `<optgroup label="${esc(g)}">${allCat().map((c, i) => [c, i]).filter(([c]) => c.g === g && !STAIRS[c.k] || (c.g === g && c.k === 'stairs')).map(([c, i]) => `<option value="${i}">${esc(c.n)}</option>`).join('')}</optgroup>`).join('')}</select></label>` : ''}
     <div id="shopCtl"></div>`, 'shop');
-  if ($('#shBase')) { $('#shBase').value = String((S.custom || []).length + (src.cat ?? 1)); $('#shBase').addEventListener('change', e => { const c = allCat()[+e.target.value]; shop.it = catToItem(c); shop.it.opts ||= {}; shopCtl(); shopBuild(); }); }
+  if ($('#shBase')) { $('#shBase').value = String((S.custom || []).length + (src.cat ?? 1)); $('#shBase').addEventListener('change', e => { const c = allCat()[+e.target.value]; shop.it = catToItem(c); shop.it.opts ||= {}; shop.sel = shop.it.opts.parts?.[0]?.id || null; shopCtl(); shopBuild(); }); }
   shopCtl(); shopInit();
 }
 function shopCtl() {
   const it = shop.it, P = $('#shopCtl'); if (!P) return;
-  const ctl = (OPTS[it.k] || []).map(o => {
+  const ctl = it.k === 'build' ? partsUI(it) : `<div class="actions" style="margin-top:4px"><button data-act="shopParts">🧩 In Bauteile zerlegen &amp; frei umbauen</button></div>` + (OPTS[it.k] || []).map(o => {
     const v = it.opts[o.k] ?? optDef(it.k, o.k);
     if (o.t === 'seg') return `<div class="sub" style="margin-top:10px">${o.l}</div><div class="segw">${Object.entries(o.c).map(([k, l]) => `<button data-act="shopOpt" data-shopt="${o.k}" data-v="${k}" class="${v === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
     if (o.t === 'bool') return `<label class="chk" style="margin-top:10px"><input type="checkbox" data-shopb="${o.k}" ${v ? 'checked' : ''}> ${o.l}</label>`;
@@ -2799,6 +2869,7 @@ function shopCtl() {
   const m2 = it.mat2 || defMat2(it);
   P.innerHTML = `<label>Name<input data-shopf="n" value="${esc(it.n)}"></label>
     <div class="g3">${['w', 'd', 'h'].map((k, i) => `<label>${['Breite', 'Tiefe', 'Höhe'][i]} (cm)<input type="number" data-shopf="${k}" value="${it[k]}"></label>`).join('')}</div>
+ ${it.k === 'build' ? '<p class="hint">Breite/Tiefe/Höhe ändern skaliert alle Bauteile mit. Sonst ergeben sich die Maße automatisch aus den Bauteilen.</p>' : ''}
     ${STAIRS[it.k] ? `<label>Form<select data-shopf="k">${opts(STAIRS, it.k)}</select></label>` : ''}
     ${ctl || '<p class="hint">Für diese Möbelart gibt es keine weiteren Bauoptionen – Maße und Materialien lassen sich anpassen.</p>'}
     ${mp('mat', it.mat, 'Hauptmaterial')}
@@ -2808,6 +2879,44 @@ function shopCtl() {
       ${shop.from === 'item' ? `<button data-act="shopApply">✓ Auf platziertes Möbel anwenden</button>` : `<button data-act="shopPlace">➕ In den Raum stellen</button>`}
     </div>`;
 }
+function blankBuild() {
+  return {id:uid(), lvl:S.cur, n:'Mein Eigenbau', w:60, d:40, h:40, mat:{t:'wood', c:'#c49a6c'}, mat2:{t:'plain', c:'#2b2b2b'}, k:'build', link:'', rot:0, x:0, y:0, e:0,
+    opts:{parts:[{id:uid(), t:'box', w:60, h:40, d:40, x:0, y:0, z:0, rx:0, ry:0, rz:0, m:1}]}};
+}
+function partsUI(it) {
+  const P = it.opts.parts ||= [], p = P.find(x => x.id === shop.sel) || P[0];
+  if (p) shop.sel = p.id;
+  const n = (k, l, step = 1, extra = '') => `<label>${l}<input type="number" step="${step}" data-bp="${k}" value="${p[k] ?? 0}" ${extra}></label>`;
+  return `<div class="sub" style="margin-top:10px">Bauteile (${P.length}) – antippen zum Bearbeiten, auch direkt in der Vorschau</div>
+    <div class="chips" style="flex-wrap:wrap">${P.map((x, i) => `<button data-act="bpSel" data-id="${x.id}" class="${x.id === shop.sel ? 'pri' : ''}">${PICON[x.t] || '▭'} ${i + 1}</button>`).join('')}</div>
+    <div class="segw" style="margin-top:6px">${Object.entries(PARTS).map(([k, l]) => `<button data-act="bpAdd" data-t="${k}">＋ ${l}</button>`).join('')}</div>
+    ${p ? `<div class="sub" style="margin-top:12px">Bauteil ${P.indexOf(p) + 1}</div>
+    <div class="g2"><label>Form<select data-bp="t">${opts(PARTS, p.t)}</select></label><label>Material<select data-bp="m">${opts({1:'Hauptmaterial', 2:'Zweitmaterial', 3:'Eigenes'}, String(p.m || 1))}</select></label></div>
+    ${p.m === 3 ? `<div class="mat"><select data-bpm="t">${opts(MATS, p.mt?.t || 'plain')}</select><input type="color" data-bpm="c" value="${p.mt?.c || '#cccccc'}"></div>` : ''}
+    <div class="sub">Größe (cm)</div><div class="g3">${n('w', p.t === 'box' ? 'Breite' : 'Ø Breite', 1, 'min="0.2"')}${n('h', 'Höhe', 1, 'min="0.2"')}${n('d', p.t === 'box' ? 'Tiefe' : 'Ø Tiefe', 1, 'min="0.2"')}</div>
+    ${p.t === 'cyl' ? `<label>Oben schmaler/breiter (%)<input type="number" step="5" min="0" max="300" data-bp="tp" value="${p.tp ?? 100}"></label>` : ''}
+    <div class="sub">Position (cm)</div><div class="g3">${n('x', '← Links / Rechts →')}${n('y', 'Ab Boden ↑')}${n('z', '↑ Hinten / Vorne ↓')}</div>
+    <div class="sub">Drehung (°)</div><div class="g3">${n('ry', 'Drehen', 5)}${n('rx', 'Kippen vor/zurück', 5)}${n('rz', 'Neigen seitlich', 5)}</div>
+    <div class="segw" style="margin-top:8px"><button data-act="bpDup">⧉ Kopie</button><button data-act="bpMir">⇋ Gespiegelt gegenüber</button><button data-act="bpDel" class="danger">🗑 Entfernen</button></div>` : ''}`;
+}
+function partAct(act, b) {
+  const it = shop.it, P = it.opts.parts ||= [], p = P.find(x => x.id === shop.sel);
+  if (act === 'bpSel') shop.sel = b.dataset.id;
+  if (act === 'bpAdd') {
+    const bb = partSize(it), top = bb ? r1(bb.max.y*100) : 0, t = b.dataset.t;
+    const np = {id:uid(), t, w:30, h:t === 'box' ? 10 : 30, d:30, x:0, y:top, z:0, rx:0, ry:0, rz:0, m:1};
+    P.push(np); shop.sel = np.id;
+  }
+  if (p && act === 'bpDup') { const c = {...structuredClone(p), id:uid(), x:r1(p.x + 10)}; P.push(c); shop.sel = c.id; }
+  if (p && act === 'bpMir') {
+    const sx = Math.abs(p.x) > .5, c = {...structuredClone(p), id:uid()};
+    if (sx) { c.x = -p.x; c.ry = -(p.ry || 0); c.rz = -(p.rz || 0); } else { c.z = -p.z; c.ry = -(p.ry || 0); c.rx = -(p.rx || 0); }
+    P.push(c); shop.sel = c.id;
+  }
+  if (p && act === 'bpDel') { if (P.length < 2) return toast('Mindestens ein Bauteil muss bleiben'); P.splice(P.indexOf(p), 1); shop.sel = P[0]?.id; }
+  partSize(it); shopChanged(true);
+}
+function shopSizeFields() { for (const k of ['w', 'd', 'h']) { const el = document.querySelector(`[data-shopf="${k}"]`); if (el && document.activeElement !== el) el.value = shop.it[k]; } }
 function shopInit() {
   const cv2 = $('#shopcv'); if (!cv2) return;
   shopRen?.dispose();
@@ -2818,9 +2927,18 @@ function shopInit() {
   const cam = new THREE.PerspectiveCamera(40, r.width / r.height, .05, 100);
   Object.assign(shop, {sc, cam, grp:null});
   let drag = null;
-  cv2.addEventListener('pointerdown', e => { drag = e.clientX; cv2.setPointerCapture(e.pointerId); shop.auto = false; });
-  cv2.addEventListener('pointermove', e => { if (drag != null) { shop.th -= (e.clientX - drag)*.01; drag = e.clientX; } });
-  cv2.addEventListener('pointerup', () => drag = null);
+  let dy = 0, moved = 0;
+  cv2.addEventListener('pointerdown', e => { drag = e.clientX; dy = e.clientY; moved = 0; cv2.setPointerCapture(e.pointerId); shop.auto = false; });
+  cv2.addEventListener('pointermove', e => { if (drag != null) { moved += Math.abs(e.clientX - drag) + Math.abs(e.clientY - dy); shop.th -= (e.clientX - drag)*.01; shop.el = clamp(shop.el + (e.clientY - dy)*.008, .02, 1.45); drag = e.clientX; dy = e.clientY; } });
+  cv2.addEventListener('pointerup', e => {
+    drag = null;
+    if (moved < 8 && shop?.it.k === 'build' && shop.grp) {
+      const rc = cv2.getBoundingClientRect(), ray = new THREE.Raycaster();
+      ray.setFromCamera(new THREE.Vector2((e.clientX - rc.left)/rc.width*2 - 1, -(e.clientY - rc.top)/rc.height*2 + 1), shop.cam);
+      const hit = ray.intersectObject(shop.grp, true).find(h => h.object.userData.pid);
+      if (hit) { shop.sel = hit.object.userData.pid; shopChanged(true); }
+    }
+  });
   shop.auto = true; shopBuild();
   cancelAnimationFrame(shopRaf);
   const loop = () => {
@@ -2828,7 +2946,8 @@ function shopInit() {
     shopRaf = requestAnimationFrame(loop);
     if (shop.auto) shop.th += .004;
     const it = shop.it, R0 = Math.max(it.w, it.d, it.h)/100*1.9 + .6, cy = it.h/200;
-    cam.position.set(Math.sin(shop.th)*R0, cy + R0*.55, Math.cos(shop.th)*R0); cam.lookAt(0, cy*.8, 0);
+    const ce = Math.cos(shop.el);
+    cam.position.set(Math.sin(shop.th)*R0*ce, cy + R0*Math.sin(shop.el), Math.cos(shop.th)*R0*ce); cam.lookAt(0, cy*.8, 0);
     shopRen.render(sc, cam);
   };
   loop();
@@ -2836,31 +2955,65 @@ function shopInit() {
 function shopBuild() {
   if (!shop?.sc) return;
   if (shop.grp) { shop.sc.remove(shop.grp); shop.grp.traverse(o => o.geometry?.dispose()); }
+  if (shop.hl) { shop.sc.remove(shop.hl); shop.hl.geometry.dispose(); shop.hl = null; }
   shop.grp = furn({...shop.it, x:0, y:0, rot:0, e:shop.it.e || 0}); shop.sc.add(shop.grp);
+  if (shop.it.k === 'build' && shop.sel) {
+    shop.grp.updateMatrixWorld(true); let me = null; shop.grp.traverse(o => { if (o.userData.pid === shop.sel) me = o; });
+    if (me) { shop.hl = new THREE.BoxHelper(me, 0xff6a00); shop.hl.material.depthTest = false; shop.hl.renderOrder = 9; shop.sc.add(shop.hl); }
+  }
+  shopSizeFields();
 }
 function shopChanged(reCtl) { if (reCtl) shopCtl(); shopBuild(); }
 document.addEventListener('input', e => {
   if (modalKind !== 'shop' || !shop) return;
   const el = e.target, it = shop.it;
+  if (el.dataset.bp) {
+    const p = it.opts.parts?.find(x => x.id === shop.sel); if (!p) return;
+    const k = el.dataset.bp;
+    if (k === 't') p.t = el.value; else if (k === 'm') { p.m = +el.value; if (p.m === 3 && !p.mt) p.mt = {...it.mat}; }
+    else { const v = parseFloat(el.value); if (isNaN(v)) return; p[k] = ['w', 'h', 'd'].includes(k) ? Math.max(.2, v) : v; }
+    partSize(it); shopChanged(k === 't' || k === 'm'); return;
+  }
+  if (el.dataset.bpm) { const p = it.opts.parts?.find(x => x.id === shop.sel); if (!p) return; p.mt = {...(p.mt || it.mat), [el.dataset.bpm]:el.value}; if (el.dataset.bpm === 't') p.mt.c = (PRESETS[el.value] || PRESETS.plain)[0]; shopChanged(el.dataset.bpm === 't'); return; }
+  if (el.dataset.shopf && it.k === 'build' && ['w', 'd', 'h'].includes(el.dataset.shopf)) return;
   if (el.dataset.shopf) { const k = el.dataset.shopf; it[k] = el.type === 'number' ? Math.max(1, parseFloat(el.value) || 1) : el.value; shopChanged(k === 'k'); }
   else if (el.dataset.shopn) { it.opts[el.dataset.shopn] = el.value === '' ? undefined : clamp(parseFloat(el.value) || 0, +el.min, +el.max); shopChanged(); }
   else if (el.dataset.shopb) { it.opts[el.dataset.shopb] = el.checked; shopChanged(); }
   else if (el.dataset.shopm) { const [p, f] = el.dataset.shopm.split('.'); it[p] = {...(it[p] || defMat2(it))}; it[p][f] = el.value; if (f === 't') it[p].c = (PRESETS[el.value] || PRESETS.plain)[0]; shopChanged(f === 't'); }
 });
+document.addEventListener('change', e => {
+  if (modalKind !== 'shop' || !shop) return;
+  const el = e.target, it = shop.it;
+  if (el.dataset.shopf && it.k === 'build' && ['w', 'd', 'h'].includes(el.dataset.shopf)) {
+    const k = el.dataset.shopf, v = parseFloat(el.value); if (!(v >= 1)) return;
+    const f = v / (it[k] || v), ax = {w:['x', 'w'], h:['y', 'h'], d:['z', 'd']}[k];
+    for (const p of it.opts.parts || []) { p[ax[0]] = r1(p[ax[0]]*f); p[ax[1]] = r1(p[ax[1]]*f); }
+    it[k] = v; shopBuild();
+  }
+});
 function shopAct(act, b) {
   const it = shop?.it; if (!it) return;
+  if (act.startsWith('bp')) return partAct(act, b);
+  if (act === 'shopBlank') { shop.it = blankBuild(); shop.sel = shop.it.opts.parts[0].id; shopChanged(true); return; }
+  if (act === 'shopParts') {
+    const parts = toParts(it); if (!parts.length) return toast('Dieses Möbel lässt sich nicht zerlegen');
+    Object.assign(it, {k:'build', n:it.n + ' (Eigenbau)', opts:{parts}, mat2:it.mat2 || defMat2(it)}); delete it.flip;
+    shop.sel = parts[0].id; partNorm(it); shopChanged(true); toast(`${parts.length} Bauteile – jetzt frei umbauen`); return;
+  }
+  if (it.k === 'build' && ['shopSave', 'shopApply', 'shopPlace'].includes(act)) partNorm(it);
   if (act === 'shopOpt') { it.opts[b.dataset.shopt] = b.dataset.v; shopChanged(true); }
   if (act === 'shopSw') { const p = b.dataset.path; it[p] = {...(it[p] || defMat2(it)), c:b.dataset.c}; shopChanged(true); }
   if (act === 'shopSave') {
     S.custom ||= [];
-    const entry = {id:b.dataset.mode === 'update' ? shop.ref : uid(), n:it.n || 'Mein Möbel', w:it.w, d:it.d, h:it.h, m:{...it.mat}, m2:it.mat2 ? {...it.mat2} : undefined, k:it.k, o:{...it.opts}, e:it.e || 0, flip:!!it.flip};
+    const entry = {id:b.dataset.mode === 'update' ? shop.ref : uid(), n:it.n || 'Mein Möbel', w:it.w, d:it.d, h:it.h, m:{...it.mat}, m2:it.mat2 ? {...it.mat2} : undefined, k:it.k, o:structuredClone(it.opts), e:it.e || 0, flip:!!it.flip};
     if (b.dataset.mode === 'update') { const i = S.custom.findIndex(c => c.id === shop.ref); if (i >= 0) S.custom[i] = entry; }
     else { S.custom.unshift(entry); shop.from = 'custom'; shop.ref = entry.id; }
     save(); shopCtl(); toast(`„${entry.n}“ ist jetzt in „Meine Möbel“`);
   }
   if (act === 'shopApply') {
     const t = find('item', shop.ref); if (!t) return toast('Möbel nicht mehr vorhanden');
-    Object.assign(t, {n:it.n, w:it.w, d:it.d, h:it.h, k:it.k, mat:{...it.mat}, mat2:it.mat2 ? {...it.mat2} : undefined, opts:{...it.opts}});
+    Object.assign(t, {n:it.n, w:it.w, d:it.d, h:it.h, k:it.k, mat:{...it.mat}, mat2:it.mat2 ? {...it.mat2} : undefined, opts:structuredClone(it.opts)});
+    if (it.k === 'build') delete t.flip;
     fitInRoom(t, roomAt(t.x, t.y), false);
     closeModal(); sel = {t:'item', id:t.id}; changed(true); toast('Änderungen übernommen');
   }
